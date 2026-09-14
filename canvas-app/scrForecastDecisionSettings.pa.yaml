@@ -1,5 +1,5 @@
 Screens:
-  Screen1:
+  scrForecastDecisionSettings:
     Properties:
       LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
       OnVisible: |-
@@ -29,6 +29,7 @@ Screens:
                 Variant: AutoLayout
                 Properties:
                   Fill: =RGBA(247, 249, 252, 1)
+                  FillPortions: =0
                   Height: =62
                   LayoutAlignItems: =LayoutAlignItems.Center
                   LayoutDirection: =LayoutDirection.Horizontal
@@ -116,6 +117,7 @@ Screens:
                 Control: GroupContainer
                 Variant: AutoLayout
                 Properties:
+                  FillPortions: =1
                   Height: |-
                     =If(
                         Parent.Width < 1024,
@@ -1002,8 +1004,7 @@ Screens:
                                     Height: =36
                                     LayoutMinHeight: =36
                                     LayoutMinWidth: =136
-                                    OnSelect: |-
-                                      =Set(varItemNo,First(PowerBIIntegration.Data).Item_No);Set(varMonthStart,Date(Year(dpMonth.SelectedDate),Month(dpMonth.SelectedDate),1));Set(varMonthKey,varCompany&"|"&varItemNo&"|"&Text(varMonthStart,"[$-en-US]yyyy-mm"));Set(varExistingMonth,LookUp('Monthly Forecast Adjustments',Title=varMonthKey));If(IsBlank(varExistingMonth),Notify("No saved monthly adjustment exists for this item and month.",NotificationType.Information),Patch('Monthly Forecast Adjustments',varExistingMonth,{AnnualizedRunRateOverride:Blank(),ModifiedByEmail:varUserEmail,DecisionTimestamp:Now()});Refresh('Monthly Forecast Adjustments');Notify("Monthly annualized override cleared.",NotificationType.Success))
+                                    OnSelect: =Set(varItemNo,First(PowerBIIntegration.Data).Item_No);Set(varMonthStart,Date(Year(dpMonth.SelectedDate),Month(dpMonth.SelectedDate),1));Set(varMonthKey,varCompany&"|"&varItemNo&"|"&Text(varMonthStart,"[$-en-US]yyyy-mm"));Set(varExistingMonth,LookUp('Monthly Forecast Adjustments',Title=varMonthKey));If(IsBlank(varExistingMonth),Notify("No saved monthly adjustment exists for this item and month.",NotificationType.Information),Patch('Monthly Forecast Adjustments',varExistingMonth,{AnnualizedRunRateOverride:Blank(),ModifiedByEmail:varUserEmail,DecisionTimestamp:Now()});Refresh('Monthly Forecast Adjustments');Notify("Monthly annualized override cleared.",NotificationType.Success))
                                     RadiusBottomLeft: =4
                                     RadiusBottomRight: =4
                                     RadiusTopLeft: =4
@@ -1018,6 +1019,7 @@ Screens:
                   BorderColor: =RGBA(213, 220, 229, 1)
                   BorderThickness: =1
                   Fill: =RGBA(237, 241, 245, 1)
+                  FillPortions: =0
                   Height: =42
                   LayoutAlignItems: =LayoutAlignItems.Center
                   LayoutDirection: =LayoutDirection.Horizontal

@@ -91,6 +91,14 @@ table dim_Item
 
 		annotation SummarizationSetBy = Automatic
 
+	column Fulfillment_Strategy_SOD
+		dataType: string
+		lineageTag: 2ef984d3-c52b-4fae-86cd-4f2d254ad6b2
+		summarizeBy: none
+		sourceColumn: Fulfillment_Strategy_SOD
+
+		annotation SummarizationSetBy = Automatic
+
 	partition dim_Item = m
 		mode: import
 		source =

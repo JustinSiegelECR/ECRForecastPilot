@@ -5,8 +5,8 @@
     "x": 15.714285714285715,
     "y": 1100,
     "z": 15004,
-    "height": 284.28571428571428,
-    "width": 385.71428571428572,
+    "height": 650,
+    "width": 1248,
     "tabOrder": 15004
   },
   "visual": {
@@ -115,6 +115,28 @@
               "expr": {
                 "Literal": {
                   "Value": "'3239412100'"
+                }
+              }
+            },
+            "appId": {
+              "expr": {
+                "Literal": {
+                  "Value": "'/providers/Microsoft.PowerApps/apps/6f14c0a7-25db-4fd3-be1f-bce3421ca552'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "lockAspect": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

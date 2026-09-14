@@ -13,3 +13,9 @@ canvas-app/_EditorState.pa.yaml
 *.tmp
 *.bak
 ~$*
+
+# Additional Canvas Authoring snapshots
+canvas-app-restored-live/
+canvas-app-final-live/
+canvas-app-verified-live/
+canvas-app-font-update/

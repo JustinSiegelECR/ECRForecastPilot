@@ -1,4 +1,4 @@
 App:
   Properties:
+    StartScreen: =scrForecastDecisionSettings
     Theme: =PowerAppsTheme
-    StartScreen: =Screen1
