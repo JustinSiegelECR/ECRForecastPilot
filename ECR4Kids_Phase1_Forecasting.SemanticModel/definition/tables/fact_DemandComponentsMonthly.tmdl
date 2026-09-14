@@ -1,0 +1,50 @@
+table fact_DemandComponentsMonthly
+	lineageTag: ac36b0c3-4bd3-4ca1-99b9-8771df51a932
+
+	column ItemNo
+		dataType: string
+		lineageTag: 7c7ac2d6-a225-4f33-8230-d1449f327a5d
+		summarizeBy: none
+		sourceColumn: ItemNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c9b6add9-8258-42a8-9b10-dffe1078836c
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		variation Variation
+			isDefault
+			relationship: bd765484-77fb-4ec4-90dd-a24633df4f93
+			defaultHierarchy: LocalDateTable_fd490c4a-fcd7-408d-8a16-3ecaf74b25a0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ActualUnits
+		dataType: double
+		lineageTag: b197aa5c-f89f-44ff-80f8-6c054aa192b5
+		summarizeBy: sum
+		sourceColumn: ActualUnits
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_DemandComponentsMonthly = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine({fact_BC_DemandMonthly, fact_AmazonVC_DemandMonthly}),
+				    #"Grouped Rows" = Table.Group(Source, {"ItemNo", "MonthStart"}, {{"ActualUnits", each List.Sum([Units]), type nullable number}})
+				in
+				    #"Grouped Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

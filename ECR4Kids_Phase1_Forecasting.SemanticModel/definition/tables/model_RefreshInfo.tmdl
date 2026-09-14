@@ -1,0 +1,23 @@
+table model_RefreshInfo
+	lineageTag: 74173cbe-9fac-4b7c-92b4-04d8006ef022
+
+	column RefreshedAtUTC
+		formatString: General Date
+		lineageTag: e368aac7-88e4-4a35-8029-a175ed29f1d7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [RefreshedAtUTC]
+
+		variation Variation
+			isDefault
+			relationship: 07ca1f57-e955-41bd-a59d-41a95db16edd
+			defaultHierarchy: LocalDateTable_9513063a-aa67-4153-a231-fbbc190c3b32.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition model_RefreshInfo = calculated
+		mode: import
+		source = ROW("RefreshedAtUTC", UTCNOW())
+
+	annotation PBI_Id = b5551dd5667d487494ea754e973c3e97
+

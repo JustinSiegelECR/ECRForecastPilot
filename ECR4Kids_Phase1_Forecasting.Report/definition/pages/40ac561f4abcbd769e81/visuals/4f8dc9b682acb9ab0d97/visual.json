@@ -1,0 +1,155 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "4f8dc9b682acb9ab0d97",
+  "position": {
+    "x": 555.49114331723024,
+    "y": 0,
+    "z": 1000,
+    "height": 610.11272141706922,
+    "width": 724.50885668276976,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_Item"
+                    }
+                  },
+                  "Property": "Item_No"
+                }
+              },
+              "queryRef": "dim_Item.Item_No",
+              "nativeQueryRef": "Item_No",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Forward 12 Units"
+                }
+              },
+              "queryRef": "_Measures.Forward 12 Units",
+              "nativeQueryRef": "Forward 12 Units"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Portfolio Forward 12 Units"
+                }
+              },
+              "queryRef": "_Measures.Portfolio Forward 12 Units",
+              "nativeQueryRef": "Portfolio Forward 12 Units"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Forward 12 Retail Potential"
+                }
+              },
+              "queryRef": "_Measures.Forward 12 Retail Potential",
+              "nativeQueryRef": "Forward 12 Retail Potential"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Portfolio Forward 12 Retail Potential"
+                }
+              },
+              "queryRef": "_Measures.Portfolio Forward 12 Retail Potential",
+              "nativeQueryRef": "Portfolio Forward 12 Retail Potential"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Effective Seasonality Profile"
+                }
+              },
+              "queryRef": "_Measures.Effective Seasonality Profile",
+              "nativeQueryRef": "Effective Seasonality Profile"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Effective Forecast Tier"
+                }
+              },
+              "queryRef": "_Measures.Effective Forecast Tier",
+              "nativeQueryRef": "Effective Forecast Tier"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Final Annual Run Rate"
+                }
+              },
+              "queryRef": "_Measures.Final Annual Run Rate",
+              "nativeQueryRef": "Final Annual Run Rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Actual Units"
+                }
+              },
+              "queryRef": "_Measures.Actual Units",
+              "nativeQueryRef": "Actual Units"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

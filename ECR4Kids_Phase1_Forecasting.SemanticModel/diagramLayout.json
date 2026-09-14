@@ -1,0 +1,225 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 995.9151672814528,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 17.105416643007004,
+            "y": 98.6547217581232
+          },
+          "nodeIndex": "dim_Item",
+          "nodeLineageTag": "b8f98378-494b-4dc3-ae7c-8caec3c4e53b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 724.4894120060643,
+            "y": 660.04107416106274
+          },
+          "nodeIndex": "dim_RetailPrice",
+          "nodeLineageTag": "d62737c3-14a5-45d8-a4a0-9d929cb968f0",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1456.2545636551881,
+            "y": 636.36660659619326
+          },
+          "nodeIndex": "dim_SeasonalityProfileMonth",
+          "nodeLineageTag": "6d178688-1dd7-41a9-b453-7210c83accf4",
+          "size": {
+            "height": 176,
+            "width": 309.84485513050117
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 322.75894756440783,
+            "y": 0
+          },
+          "nodeIndex": "fact_AmazonVC_DemandMonthly",
+          "nodeLineageTag": "eaa5765b-aec6-438e-9c2d-48bf26657b1c",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 333.11529785538357,
+            "y": 402.34091736510248
+          },
+          "nodeIndex": "fact_BC_DemandMonthly",
+          "nodeLineageTag": "0c54c2cb-64aa-48f9-aab6-b906a5ce2aff",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 473.8866277299519,
+            "y": 211.54613210066876
+          },
+          "nodeIndex": "fact_DemandComponentsMonthly",
+          "nodeLineageTag": "ac36b0c3-4bd3-4ca1-99b9-8771df51a932",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 425.64584300606441,
+            "y": 651.35575716106257
+          },
+          "nodeIndex": "fact_MonthlyAdjustments",
+          "nodeLineageTag": "e348ffe5-4925-4cb0-b474-a505eee2deb1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 67.834575619323,
+            "y": 644.2695131610626
+          },
+          "nodeIndex": "fact_SKUForecastSettings",
+          "nodeLineageTag": "7533a1fe-59f8-48cd-ae31-1caf78e9b261",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 1005.188495459246,
+            "y": 650.18785019378322
+          },
+          "nodeIndex": "selector_SeasonalityProfile",
+          "nodeLineageTag": "11fc504d-c157-491a-b613-21f90684e4a4",
+          "size": {
+            "height": 145,
+            "width": 344.60708039864733
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 1067.4071703630573,
+            "y": 375.67787858053129
+          },
+          "nodeIndex": "dim_Date",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 1334.3017537200503,
+            "y": 375.67787858053129
+          },
+          "nodeIndex": "selector_ForecastTier",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1601.1963370770434,
+            "y": 375.67787858053129
+          },
+          "nodeIndex": "selector_HistoricalMonth",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1868.0909204340364,
+            "y": 375.67787858053129
+          },
+          "nodeIndex": "selector_ItemAdjust",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 2134.9855037910293,
+            "y": 423.67787858053129
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "31fb34fb-8019-4be1-8442-cd989d891d62",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 2401.8800871480221,
+            "y": 375.67787858053129
+          },
+          "nodeIndex": "Table",
+          "nodeLineageTag": "000e1d9b-1828-47b2-a4a5-7e852b11c1c2",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2668.7746705050149,
+            "y": 375.67787858053129
+          },
+          "nodeIndex": "model_RefreshInfo",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 63.287087723234059,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

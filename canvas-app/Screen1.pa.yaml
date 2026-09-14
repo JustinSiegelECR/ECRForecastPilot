@@ -1,0 +1,1049 @@
+Screens:
+  Screen1:
+    Properties:
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+      OnVisible: |-
+        =Set(varCompany, "ECR4Kids");
+        Set(varUserEmail, Lower(User().Email));
+        Set(varItemNo, First(PowerBIIntegration.Data).Item_No);
+        Set(varKey, varCompany & "|" & varItemNo)
+    Children:
+      - conSec16Root:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(247, 249, 252, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingBottom: =10
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =10
+            Width: =Parent.Width
+          Children:
+            - conSec16Header:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  Fill: =RGBA(247, 249, 252, 1)
+                  Height: =62
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =12
+                  LayoutMinHeight: =62
+                Children:
+                  - lblAppTitle:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: ="Forecast Decision Settings"
+                        Color: =RGBA(24, 55, 91, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =20
+                        Text: ="Forecast Decision Settings"
+                        Width: =260
+                        Wrap: =false
+                  - conSec16Context:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =2
+                        LayoutMinHeight: =48
+                        LayoutMinWidth: =360
+                      Children:
+                        - lblSelectedItemCaption:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: ="Selected Item caption"
+                              Color: =RGBA(92, 105, 122, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =16
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =11
+                              Text: ="Selected Item"
+                              Wrap: =false
+                        - lblSelectedItem:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: ="Selected item context"
+                              Color: =RGBA(39, 50, 64, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =18
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: |-
+                                ="Item: " & Coalesce(
+                                    First(PowerBIIntegration.Data).Item_No,
+                                    "No item selected"
+                                )
+                              Wrap: =false
+                        - lblSelectedDescription:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: ="Selected item description"
+                              AutoHeight: =true
+                              Color: =RGBA(92, 105, 122, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =18
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: |-
+                                =Coalesce(
+                                    First(PowerBIIntegration.Data).'Selected Item Description',
+                                    ""
+                                )
+            - conSec16Main:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  Height: |-
+                    =If(
+                        Parent.Width < 1024,
+                        964,
+                        474
+                    )
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =If(Parent.Width < 1024, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                  LayoutGap: =12
+                  LayoutMinHeight: =474
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                Children:
+                  - conSecSKU:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(213, 220, 229, 1)
+                        BorderThickness: =1
+                        Fill: =RGBA(255, 255, 255, 1)
+                        Height: =474
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =8
+                        LayoutMinHeight: =474
+                        LayoutMinWidth: =0
+                        PaddingBottom: =14
+                        PaddingLeft: =14
+                        PaddingRight: =14
+                        PaddingTop: =14
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                      Children:
+                        - lblSKUSettingsHeader:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: ="SKU-Wide Forecast Settings"
+                              Color: =RGBA(24, 55, 91, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: ="SKU-Wide Forecast Settings"
+                              Width: =260
+                              Wrap: =false
+                        - conSec16TierField:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =3
+                              LayoutMinHeight: =72
+                            Children:
+                              - lblTier:
+                                  Control: ModernText
+                                  Properties:
+                                    AccessibleLabel: ="Forecast Tier label"
+                                    Color: =RGBA(39, 50, 64, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =16
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="Forecast Tier"
+                                    Wrap: =false
+                              - ddTier:
+                                  Control: ModernDropdown
+                                  Properties:
+                                    AccessibleLabel: ="Forecast Tier"
+                                    Appearance: =Appearance.Outline
+                                    BorderColor: =RGBA(213, 220, 229, 1)
+                                    BorderStyle: =BorderStyle.Solid
+                                    BorderThickness: =1
+                                    Default: |-
+                                      ={
+                                          Value: Coalesce(
+                                              First(PowerBIIntegration.Data).'Saved Forecast Tier',
+                                              "Flat"
+                                          )
+                                      }
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =40
+                                    ItemDisplayText: =ThisItem.Value
+                                    Items: |-
+                                      =[
+                                          "Significant Decline",
+                                          "Moderate Decline",
+                                          "Slight Decline",
+                                          "Baseline",
+                                          "Slight Growth",
+                                          "Moderate Growth",
+                                          "Significant Growth"
+                                      ]
+                                    Size: =12
+                                    Width: =Parent.Width
+                        - conSec16TierNoteField:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =3
+                              LayoutMinHeight: =72
+                            Children:
+                              - lblTierNote:
+                                  Control: ModernText
+                                  Properties:
+                                    AccessibleLabel: ="Tier Decision Note label"
+                                    Color: =RGBA(39, 50, 64, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =16
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="Tier Decision Note"
+                                    Wrap: =false
+                              - txtTierNote:
+                                  Control: ModernTextInput
+                                  Properties:
+                                    AccessibleLabel: ="Tier Decision Note"
+                                    Appearance: =Appearance.Outline
+                                    Font: =Font.'Segoe UI'
+                                    Height: =40
+                                    Placeholder: ="Enter a tier decision note"
+                                    Size: =12
+                                    Type: =TextInputType.Multiline
+                                    Width: =Parent.Width
+                        - conSec16TierActions:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              Height: =44
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutJustifyContent: =LayoutJustifyContent.End
+                              LayoutMinHeight: =44
+                              LayoutOverflowX: =LayoutOverflow.Scroll
+                              Width: =Parent.Width
+                            Children:
+                              - btnApplyTier:
+                                  Control: Classic/Button
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Center
+                                    BorderColor: =RGBA(47, 117, 181, 1)
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    Fill: =RGBA(47, 117, 181, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    LayoutMinHeight: =36
+                                    LayoutMinWidth: =120
+                                    OnSelect: |-
+                                      =Set(varItemNo, First(PowerBIIntegration.Data).Item_No);
+                                      Set(varKey, varCompany & "|" & varItemNo);
+                                      Set(
+                                          varExistingSKU,
+                                          LookUp(
+                                              'SKU Forecast Settings',
+                                              Title = varKey
+                                          )
+                                      );
+                                      Patch(
+                                          'SKU Forecast Settings',
+                                          If(
+                                              IsBlank(varExistingSKU),
+                                              Defaults('SKU Forecast Settings'),
+                                              varExistingSKU
+                                          ),
+                                          {
+                                              Title: varKey,
+                                              Company: varCompany,
+                                              ItemNo: varItemNo,
+                                              ForecastTier: {Value: ddTier.Selected.Value},
+                                              IsActive: true,
+                                              DecisionNote: txtTierNote.Text,
+                                              ModifiedByEmail: varUserEmail,
+                                              DecisionTimestamp: Now()
+                                          }
+                                      );
+                                      Refresh('SKU Forecast Settings');
+                                      Notify(
+                                          "Forecast tier saved. Power BI will show the saved value after refresh.",
+                                          NotificationType.Success
+                                      )
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =12
+                                    Text: ="Apply Tier"
+                                    Width: =136
+                              - btnClearTier:
+                                  Control: Classic/Button
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Center
+                                    BorderColor: =RGBA(196, 60, 57, 1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(196, 60, 57, 1)
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    LayoutMinHeight: =36
+                                    LayoutMinWidth: =136
+                                    OnSelect: |-
+                                      =Set(varItemNo, First(PowerBIIntegration.Data).Item_No);
+                                      Set(varKey, varCompany & "|" & varItemNo);
+                                      Set(
+                                          varExistingSKU,
+                                          LookUp(
+                                              'SKU Forecast Settings',
+                                              Title = varKey
+                                          )
+                                      );
+                                      If(
+                                          IsBlank(varExistingSKU),
+                                          Notify(
+                                              "No saved tier exists for this item.",
+                                              NotificationType.Information
+                                          ),
+                                          Patch(
+                                              'SKU Forecast Settings',
+                                              varExistingSKU,
+                                              {
+                                                  ForecastTier: Blank(),
+                                                  ModifiedByEmail: varUserEmail,
+                                                  DecisionTimestamp: Now()
+                                              }
+                                          );
+                                          Refresh('SKU Forecast Settings');
+                                          Notify(
+                                              "Forecast tier cleared.",
+                                              NotificationType.Success
+                                          )
+                                      )
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =12
+                                    Text: ="Clear Tier"
+                                    Width: =136
+                        - conSec16ProfileField:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =3
+                              LayoutMinHeight: =72
+                            Children:
+                              - lblProfile:
+                                  Control: ModernText
+                                  Properties:
+                                    AccessibleLabel: ="Seasonality Profile label"
+                                    Color: =RGBA(39, 50, 64, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =16
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="Seasonality Profile"
+                                    Wrap: =false
+                              - ddProfile:
+                                  Control: ModernDropdown
+                                  Properties:
+                                    AccessibleLabel: ="Seasonality Profile"
+                                    Appearance: =Appearance.Outline
+                                    BorderColor: =RGBA(213, 220, 229, 1)
+                                    BorderStyle: =BorderStyle.Solid
+                                    BorderThickness: =1
+                                    Default: |-
+                                      ={
+                                          Value: Coalesce(
+                                              First(PowerBIIntegration.Data).'Saved Seasonality Profile',
+                                              "Flat"
+                                          )
+                                      }
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =40
+                                    ItemDisplayText: =ThisItem.Value
+                                    Items: =["Flat", "Back to School", "Holiday", "Summer", "Spring", "Custom"]
+                                    Size: =12
+                                    Width: =Parent.Width
+                        - conSec16ProfileNoteField:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =3
+                              LayoutMinHeight: =72
+                            Children:
+                              - lblProfileNote:
+                                  Control: ModernText
+                                  Properties:
+                                    AccessibleLabel: ="Profile Decision Note label"
+                                    Color: =RGBA(39, 50, 64, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =16
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="Profile Decision Note"
+                                    Wrap: =false
+                              - txtProfileNote:
+                                  Control: ModernTextInput
+                                  Properties:
+                                    AccessibleLabel: ="Profile Decision Note"
+                                    Appearance: =Appearance.Outline
+                                    Font: =Font.'Segoe UI'
+                                    Height: =40
+                                    Placeholder: ="Enter a profile decision note"
+                                    Size: =12
+                                    Type: =TextInputType.Multiline
+                                    Width: =Parent.Width
+                        - conSec16ProfileActions:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              Height: =44
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutJustifyContent: =LayoutJustifyContent.End
+                              LayoutMinHeight: =44
+                              LayoutOverflowX: =LayoutOverflow.Scroll
+                              Width: =Parent.Width
+                            Children:
+                              - btnApplyProfile:
+                                  Control: Classic/Button
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Center
+                                    BorderColor: =RGBA(47, 117, 181, 1)
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    Fill: =RGBA(47, 117, 181, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    LayoutMinHeight: =36
+                                    LayoutMinWidth: =136
+                                    OnSelect: |-
+                                      =Set(varItemNo, First(PowerBIIntegration.Data).Item_No);
+                                      Set(varKey, varCompany & "|" & varItemNo);
+                                      Set(
+                                          varExistingSKU,
+                                          LookUp(
+                                              'SKU Forecast Settings',
+                                              Title = varKey
+                                          )
+                                      );
+                                      Patch(
+                                          'SKU Forecast Settings',
+                                          If(
+                                              IsBlank(varExistingSKU),
+                                              Defaults('SKU Forecast Settings'),
+                                              varExistingSKU
+                                          ),
+                                          {
+                                              Title: varKey,
+                                              Company: varCompany,
+                                              ItemNo: varItemNo,
+                                              SeasonalityProfile: ddProfile.Selected.Value,
+                                              IsActive: true,
+                                              DecisionNote: txtProfileNote.Text,
+                                              ModifiedByEmail: varUserEmail,
+                                              DecisionTimestamp: Now()
+                                          }
+                                      );
+                                      Refresh('SKU Forecast Settings');
+                                      Notify(
+                                          "Seasonality profile saved. Power BI will show the saved value after refresh.",
+                                          NotificationType.Success
+                                      )
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =12
+                                    Text: ="Apply Profile"
+                                    Width: =136
+                              - btnClearProfile:
+                                  Control: Classic/Button
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Center
+                                    BorderColor: =RGBA(196, 60, 57, 1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(196, 60, 57, 1)
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    LayoutMinHeight: =36
+                                    LayoutMinWidth: =136
+                                    OnSelect: |-
+                                      =Set(varItemNo, First(PowerBIIntegration.Data).Item_No);
+                                      Set(varKey, varCompany & "|" & varItemNo);
+                                      Set(
+                                          varExistingSKU,
+                                          LookUp(
+                                              'SKU Forecast Settings',
+                                              Title = varKey
+                                          )
+                                      );
+                                      If(
+                                          IsBlank(varExistingSKU),
+                                          Notify(
+                                              "No saved seasonality profile exists for this item.",
+                                              NotificationType.Information
+                                          ),
+                                          Patch(
+                                              'SKU Forecast Settings',
+                                              varExistingSKU,
+                                              {
+                                                  SeasonalityProfile: Blank(),
+                                                  ModifiedByEmail: varUserEmail,
+                                                  DecisionTimestamp: Now()
+                                              }
+                                          );
+                                          Refresh('SKU Forecast Settings');
+                                          Notify(
+                                              "Seasonality profile cleared.",
+                                              NotificationType.Success
+                                          )
+                                      )
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =12
+                                    Text: ="Clear Profile"
+                                    Width: =136
+                  - conSecMonth:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(213, 220, 229, 1)
+                        BorderThickness: =1
+                        Fill: =RGBA(255, 255, 255, 1)
+                        Height: =474
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =8
+                        LayoutMinHeight: =474
+                        LayoutMinWidth: =0
+                        PaddingBottom: =14
+                        PaddingLeft: =14
+                        PaddingRight: =14
+                        PaddingTop: =14
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                      Children:
+                        - lblMonthSettingsHeader:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: ="Selected Historical Month Adjustments"
+                              AutoHeight: =true
+                              Color: =RGBA(24, 55, 91, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: ="Selected Historical Month Adjustments"
+                              Width: =300
+                        - conSec16MonthField:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =3
+                              LayoutMinHeight: =72
+                            Children:
+                              - lblMonth:
+                                  Control: ModernText
+                                  Properties:
+                                    AccessibleLabel: ="Historical Month label"
+                                    Color: =RGBA(39, 50, 64, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =16
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="Historical Month"
+                                    Wrap: =false
+                              - dpMonth:
+                                  Control: ModernDatePicker
+                                  Properties:
+                                    AccessibleLabel: ="Historical Month"
+                                    Appearance: =Appearance.Outline
+                                    DefaultDate: |-
+                                      =IfError(
+                                          DateValue(
+                                              Left(
+                                                  First(PowerBIIntegration.Data).'Historical Month to Adjust',
+                                                  10
+                                              )
+                                          ),
+                                          Today()
+                                      )
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Normal
+                                    Format: =DatePickerFormat.YearMonth
+                                    Height: =40
+                                    Size: =12
+                                    StartOfWeek: =StartOfWeek.Monday
+                                    Width: =Parent.Width
+                        - conSec16ExclusionField:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =3
+                              LayoutMinHeight: =72
+                            Children:
+                              - lblExclusion:
+                                  Control: ModernText
+                                  Properties:
+                                    AccessibleLabel: ="Exclusion Classification label"
+                                    Color: =RGBA(39, 50, 64, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =16
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="Exclusion Classification"
+                                    Wrap: =false
+                              - ddExclusion:
+                                  Control: ModernDropdown
+                                  Properties:
+                                    AccessibleLabel: ="Exclusion Classification"
+                                    Appearance: =Appearance.Outline
+                                    BorderColor: =RGBA(213, 220, 229, 1)
+                                    BorderStyle: =BorderStyle.Solid
+                                    BorderThickness: =1
+                                    Default: =Blank()
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =40
+                                    ItemDisplayText: =ThisItem.Value
+                                    Items: |-
+                                      =[
+                                          "OOS",
+                                          "Promotion",
+                                          "Launch",
+                                          "Data Error",
+                                          "Manual Exclusion"
+                                      ]
+                                    Size: =12
+                                    Width: =Parent.Width
+                        - conSec16ExclusionNoteField:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =3
+                              LayoutMinHeight: =72
+                            Children:
+                              - lblMonthNote:
+                                  Control: ModernText
+                                  Properties:
+                                    AccessibleLabel: ="Historical Month Decision Note label"
+                                    Color: =RGBA(39, 50, 64, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =16
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="Historical Month Decision Note"
+                                    Wrap: =false
+                              - txtMonthNote:
+                                  Control: ModernTextInput
+                                  Properties:
+                                    AccessibleLabel: ="Historical Month Decision Note"
+                                    Appearance: =Appearance.Outline
+                                    Font: =Font.'Segoe UI'
+                                    Height: =40
+                                    Placeholder: ="Enter a historical month decision note"
+                                    Size: =12
+                                    Type: =TextInputType.Multiline
+                                    Width: =Parent.Width
+                        - conSec16ExclusionActions:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              Height: =44
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutJustifyContent: =LayoutJustifyContent.End
+                              LayoutMinHeight: =44
+                              LayoutOverflowX: =LayoutOverflow.Scroll
+                              Width: =Parent.Width
+                            Children:
+                              - btnApplyExclusion:
+                                  Control: Classic/Button
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Center
+                                    BorderColor: =RGBA(47, 117, 181, 1)
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    Fill: =RGBA(47, 117, 181, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    LayoutMinHeight: =36
+                                    LayoutMinWidth: =136
+                                    OnSelect: |-
+                                      =Set(varItemNo, First(PowerBIIntegration.Data).Item_No);
+                                      Set(
+                                          varMonthStart,
+                                          Date(
+                                              Year(dpMonth.SelectedDate),
+                                              Month(dpMonth.SelectedDate),
+                                              1
+                                          )
+                                      );
+                                      Set(
+                                          varMonthKey,
+                                          varCompany & "|" & varItemNo & "|" &
+                                          Text(varMonthStart, "[$-en-US]yyyy-mm")
+                                      );
+                                      Set(
+                                          varExistingMonth,
+                                          LookUp(
+                                              'Monthly Forecast Adjustments',
+                                              Title = varMonthKey
+                                          )
+                                      );
+                                      Patch(
+                                          'Monthly Forecast Adjustments',
+                                          If(
+                                              IsBlank(varExistingMonth),
+                                              Defaults('Monthly Forecast Adjustments'),
+                                              varExistingMonth
+                                          ),
+                                          {
+                                              Title: varMonthKey,
+                                              Company: varCompany,
+                                              ItemNo: varItemNo,
+                                              MonthStart: varMonthStart,
+                                              ExclusionClass: {Value: ddExclusion.Selected.Value},
+                                              IsExcluded: true,
+                                              IsActive: true,
+                                              DecisionNote: txtMonthNote.Text,
+                                              ModifiedByEmail: varUserEmail,
+                                              DecisionTimestamp: Now()
+                                          }
+                                      );
+                                      Refresh('Monthly Forecast Adjustments');
+                                      Notify(
+                                          "Historical month excluded.",
+                                          NotificationType.Success
+                                      )
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =12
+                                    Text: ="Apply Exclusion"
+                                    Width: =136
+                              - btnClearExclusion:
+                                  Control: Classic/Button
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Center
+                                    BorderColor: =RGBA(196, 60, 57, 1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(196, 60, 57, 1)
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    LayoutMinHeight: =36
+                                    LayoutMinWidth: =136
+                                    OnSelect: |-
+                                      =Set(varItemNo, First(PowerBIIntegration.Data).Item_No);
+                                      Set(
+                                          varMonthStart,
+                                          Date(
+                                              Year(dpMonth.SelectedDate),
+                                              Month(dpMonth.SelectedDate),
+                                              1
+                                          )
+                                      );
+                                      Set(
+                                          varMonthKey,
+                                          varCompany & "|" & varItemNo & "|" &
+                                          Text(varMonthStart, "[$-en-US]yyyy-mm")
+                                      );
+                                      Set(
+                                          varExistingMonth,
+                                          LookUp(
+                                              'Monthly Forecast Adjustments',
+                                              Title = varMonthKey
+                                          )
+                                      );
+                                      If(
+                                          IsBlank(varExistingMonth),
+                                          Notify(
+                                              "No saved monthly adjustment exists for this item and month.",
+                                              NotificationType.Information
+                                          ),
+                                          Patch(
+                                              'Monthly Forecast Adjustments',
+                                              varExistingMonth,
+                                              {
+                                                  IsExcluded: false,
+                                                  ExclusionClass: Blank(),
+                                                  ModifiedByEmail: varUserEmail,
+                                                  DecisionTimestamp: Now()
+                                              }
+                                          );
+                                          Refresh('Monthly Forecast Adjustments');
+                                          Notify(
+                                              "Exclusion cleared.",
+                                              NotificationType.Success
+                                          )
+                                      )
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =12
+                                    Text: ="Clear Exclusion"
+                                    Width: =136
+                        - conSec16RunRateField:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =3
+                              LayoutMinHeight: =72
+                            Children:
+                              - lblMonthRunRate:
+                                  Control: ModernText
+                                  Properties:
+                                    AccessibleLabel: ="Annualized Run Rate Override label"
+                                    Color: =RGBA(39, 50, 64, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =16
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="Annualized Run Rate Override"
+                                    Wrap: =false
+                              - txtMonthRunRate:
+                                  Control: ModernNumberInput
+                                  Properties:
+                                    AccessibleLabel: ="Annualized Run Rate Override"
+                                    Appearance: =Appearance.Outline
+                                    Font: =Font.'Segoe UI'
+                                    Height: =40
+                                    Min: =0
+                                    Size: =12
+                                    Width: =Parent.Width
+                        - conSec16OverrideActions:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              Height: =44
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutJustifyContent: =LayoutJustifyContent.End
+                              LayoutMinHeight: =44
+                              LayoutOverflowX: =LayoutOverflow.Scroll
+                              Width: =Parent.Width
+                            Children:
+                              - btnApplyMonthOverride:
+                                  Control: Classic/Button
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Center
+                                    BorderColor: =RGBA(47, 117, 181, 1)
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    Fill: =RGBA(47, 117, 181, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    LayoutMinHeight: =36
+                                    LayoutMinWidth: =136
+                                    OnSelect: |-
+                                      =Set(varItemNo, First(PowerBIIntegration.Data).Item_No);
+                                      Set(
+                                          varMonthStart,
+                                          Date(
+                                              Year(dpMonth.SelectedDate),
+                                              Month(dpMonth.SelectedDate),
+                                              1
+                                          )
+                                      );
+                                      Set(
+                                          varMonthKey,
+                                          varCompany & "|" & varItemNo & "|" &
+                                          Text(varMonthStart, "[$-en-US]yyyy-mm")
+                                      );
+                                      Set(
+                                          varExistingMonth,
+                                          LookUp(
+                                              'Monthly Forecast Adjustments',
+                                              Title = varMonthKey
+                                          )
+                                      );
+                                      If(
+                                          IsBlank(txtMonthRunRate.Value),
+                                          Notify(
+                                              "Enter a numeric annualized run-rate value.",
+                                              NotificationType.Error
+                                          ),
+                                          Patch(
+                                              'Monthly Forecast Adjustments',
+                                              If(
+                                                  IsBlank(varExistingMonth),
+                                                  Defaults('Monthly Forecast Adjustments'),
+                                                  varExistingMonth
+                                              ),
+                                              {
+                                                  Title: varMonthKey,
+                                                  Company: varCompany,
+                                                  ItemNo: varItemNo,
+                                                  MonthStart: varMonthStart,
+                                                  AnnualizedRunRateOverride: txtMonthRunRate.Value,
+                                                  IsActive: true,
+                                                  DecisionNote: txtMonthNote.Text,
+                                                  ModifiedByEmail: varUserEmail,
+                                                  DecisionTimestamp: Now()
+                                              }
+                                          );
+                                          Refresh('Monthly Forecast Adjustments');
+                                          Notify(
+                                              "Monthly annualized override saved.",
+                                              NotificationType.Success
+                                          )
+                                      )
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =12
+                                    Text: ="Apply Override"
+                                    Width: =136
+                              - btnClearMonthOverride:
+                                  Control: Classic/Button
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Center
+                                    BorderColor: =RGBA(196, 60, 57, 1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(196, 60, 57, 1)
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    LayoutMinHeight: =36
+                                    LayoutMinWidth: =136
+                                    OnSelect: |-
+                                      =Set(varItemNo,First(PowerBIIntegration.Data).Item_No);Set(varMonthStart,Date(Year(dpMonth.SelectedDate),Month(dpMonth.SelectedDate),1));Set(varMonthKey,varCompany&"|"&varItemNo&"|"&Text(varMonthStart,"[$-en-US]yyyy-mm"));Set(varExistingMonth,LookUp('Monthly Forecast Adjustments',Title=varMonthKey));If(IsBlank(varExistingMonth),Notify("No saved monthly adjustment exists for this item and month.",NotificationType.Information),Patch('Monthly Forecast Adjustments',varExistingMonth,{AnnualizedRunRateOverride:Blank(),ModifiedByEmail:varUserEmail,DecisionTimestamp:Now()});Refresh('Monthly Forecast Adjustments');Notify("Monthly annualized override cleared.",NotificationType.Success))
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =12
+                                    Text: ="Clear Override"
+                                    Width: =136
+            - conSec16Status:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =RGBA(213, 220, 229, 1)
+                  BorderThickness: =1
+                  Fill: =RGBA(237, 241, 245, 1)
+                  Height: =42
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =42
+                  PaddingBottom: =6
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =6
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                Children:
+                  - lblStatus:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: ="Status - Ready"
+                        Color: =RGBA(39, 50, 64, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: ="Ready"
+                        Width: =96
+                        Wrap: =false

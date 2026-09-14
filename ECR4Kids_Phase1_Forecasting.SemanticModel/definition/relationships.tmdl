@@ -1,0 +1,80 @@
+relationship 9dca913e-0f1d-4017-94c8-262d8dd47801
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_AmazonVC_DemandMonthly.MonthStart
+	toColumn: LocalDateTable_e81cfc77-97ee-4b12-ab54-24c747685171.Date
+
+relationship bd765484-77fb-4ec4-90dd-a24633df4f93
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_DemandComponentsMonthly.MonthStart
+	toColumn: LocalDateTable_fd490c4a-fcd7-408d-8a16-3ecaf74b25a0.Date
+
+relationship 8b122fc7-db3c-465b-b640-9c6eb3837f2d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_RetailPrice.StartingDate
+	toColumn: LocalDateTable_35d15374-cb5b-4985-897f-7d5116aa19b3.Date
+
+relationship 2337a82d-8fa7-4bbe-b469-4b719ae49b19
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_RetailPrice.endingDate
+	toColumn: LocalDateTable_b004b141-d04c-4abd-bb50-869bc78b290d.Date
+
+relationship 3f3d4df4-ea2a-4881-829c-481321c698f2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_SKUForecastSettings.DecisionTimestamp
+	toColumn: LocalDateTable_5a2d8d1c-f5f7-4783-ad1c-e9b2e5540203.Date
+
+relationship 422d58c9-cebb-4216-a289-81a7de9e48b4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_SKUForecastSettings.Modified
+	toColumn: LocalDateTable_0657e59f-4f96-4a34-b21a-d65e4ec60375.Date
+
+relationship 211ee63e-619e-49a5-981d-8c857549e088
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_SKUForecastSettings.Created
+	toColumn: LocalDateTable_5e898022-5207-4e56-8951-1632557751a2.Date
+
+relationship 197e3c4d-bbf3-4f43-a3ec-9dfd229aba77
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_MonthlyAdjustments.DecisionTimestamp
+	toColumn: LocalDateTable_3ad9fc89-0711-4582-b5da-79529cb1b822.Date
+
+relationship 71438a45-fe4b-48ad-80f8-4450e4efa51b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_MonthlyAdjustments.Modified
+	toColumn: LocalDateTable_413d8a07-e12c-484f-b13f-9c2b5e02b446.Date
+
+relationship 650b74b9-5e32-4ef0-90b7-6b1b83827d06
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_MonthlyAdjustments.Created
+	toColumn: LocalDateTable_13b57d3e-3b66-457b-b060-69f82fe9bbcd.Date
+
+relationship AutoDetected_ded42bbe-d621-4c12-9fe7-9bb218ecff3e
+	fromColumn: fact_BC_DemandMonthly.ItemNo
+	toColumn: dim_Item.Item_No
+
+relationship 6eb78722-1c05-daec-b3dc-426495e2bd14
+	fromColumn: fact_SKUForecastSettings.ItemNo
+	toColumn: dim_Item.Item_No
+
+relationship 9d34505e-1bc9-f778-e378-4f63967b5a43
+	fromColumn: fact_MonthlyAdjustments.ItemNo
+	toColumn: dim_Item.Item_No
+
+relationship cd4b1ece-3e45-7d25-4c0a-7b6877109527
+	fromColumn: fact_BC_DemandMonthly.MonthStart
+	toColumn: dim_Date.Date
+
+relationship 1f54ddee-e3f7-38ff-d9b3-69cc8dd0932f
+	fromColumn: fact_MonthlyAdjustments.MonthStart
+	toColumn: dim_Date.Date
+
+relationship 58c9f2c6-70de-4927-a99b-ea7fa1f13cbc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: selector_HistoricalMonth.MonthStart
+	toColumn: LocalDateTable_99a6f825-a071-4380-9be3-603cb3bd8b42.Date
+
+relationship 07ca1f57-e955-41bd-a59d-41a95db16edd
+	joinOnDateBehavior: datePartOnly
+	fromColumn: model_RefreshInfo.RefreshedAtUTC
+	toColumn: LocalDateTable_9513063a-aa67-4153-a231-fbbc190c3b32.Date
+

@@ -1,0 +1,15 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Temporary Canvas Authoring workspaces
+canvas-app-sync/
+canvas-app-persistence-check/
+canvas-app-button-batch/
+
+# Canvas Studio local editor state
+canvas-app/_EditorState.pa.yaml
+
+# Common temporary files
+*.tmp
+*.bak
+~$*

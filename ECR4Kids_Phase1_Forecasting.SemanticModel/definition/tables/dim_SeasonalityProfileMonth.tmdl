@@ -1,0 +1,54 @@
+table dim_SeasonalityProfileMonth
+	lineageTag: 6d178688-1dd7-41a9-b453-7210c83accf4
+
+	column ProfileName
+		dataType: string
+		lineageTag: 8f43f4a9-f7bf-48bb-9217-24cb7b163706
+		summarizeBy: none
+		sourceColumn: ProfileName
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		dataType: double
+		lineageTag: a4bdc2d0-c064-42b3-9e63-f7ecfd10bfd2
+		summarizeBy: sum
+		sourceColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MonthName
+		dataType: string
+		lineageTag: 72c22a54-d5cd-452b-bb28-e082570f4254
+		summarizeBy: none
+		sourceColumn: MonthName
+
+		annotation SummarizationSetBy = Automatic
+
+	column SeasonalityPct
+		dataType: double
+		lineageTag: ccef1f61-42f7-4b08-9bb2-c1963fc26073
+		summarizeBy: sum
+		sourceColumn: SeasonalityPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_SeasonalityProfileMonth = m
+		mode: import
+		source =
+				let
+				    Source = SharePoint.Files("https://crisandiego.sharepoint.com/sites/PowerBI", [ApiVersion = 15]),
+				    #"Industry seasonality xlsx_https://crisandiego sharepoint com/sites/PowerBI/Shared Documents/ECR4kids_Phase_1_Forecasting/" = Source{[Name="Industry seasonality.xlsx",#"Folder Path"="https://crisandiego.sharepoint.com/sites/PowerBI/Shared Documents/ECR4kids_Phase_1_Forecasting/"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Industry seasonality xlsx_https://crisandiego sharepoint com/sites/PowerBI/Shared Documents/ECR4kids_Phase_1_Forecasting/"),
+				    tblSeasonality_Table = #"Imported Excel Workbook"{[Item="tblSeasonality",Kind="Table"]}[Data]
+				in
+				    tblSeasonality_Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

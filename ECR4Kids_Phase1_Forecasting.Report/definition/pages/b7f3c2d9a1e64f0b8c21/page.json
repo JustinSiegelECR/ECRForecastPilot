@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "b7f3c2d9a1e64f0b8c21",
+  "displayName": "Trend Analysis",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

@@ -1,0 +1,134 @@
+table dim_Date
+	lineageTag: 22414a56-f50e-4916-ab09-4b64b4d1e830
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: Long Date
+		lineageTag: 4e6e592b-b0b3-4052-bc17-452d4b60dcd0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MonthStart
+		formatString: General Date
+		lineageTag: fbaced76-e6b6-4c14-a619-8ca044d9f211
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthStart]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: c528cc94-864e-4053-b4a7-8448106215db
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		formatString: 0
+		lineageTag: 82ae6ebe-62b3-4729-b1fb-5e3129c32508
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [MonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		lineageTag: 519c27da-05c8-46af-bebb-126020e6a903
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthName]
+		sortByColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonth
+		lineageTag: 76d2b68d-6a68-4596-9e35-0d230ffd5ee7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [YearMonth]
+		sortByColumn: YearMonthSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthSort
+		formatString: 0
+		lineageTag: e77a586a-bfeb-40a2-893f-b55ac8d65c53
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [YearMonthSort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Trailing 12 Complete Months' =
+			
+			VAR MonthToTest = dim_Date[MonthStart]
+			VAR EndMonth =
+			    DATE(
+			        YEAR(EOMONTH(TODAY(), -1)),
+			        MONTH(EOMONTH(TODAY(), -1)),
+			        1
+			    )
+			VAR StartMonth = EDATE(EndMonth, -11)
+			RETURN
+			IF(
+			    MonthToTest >= StartMonth
+			        && MonthToTest <= EndMonth,
+			    1,
+			    0
+			)
+		formatString: 0
+		lineageTag: 2a3d6d13-7555-412c-ae3b-372247c9c6e9
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Forward 12 Months' =
+			
+			VAR MonthToTest = dim_Date[MonthStart]
+			VAR FirstForecastMonth =
+			    DATE(YEAR(TODAY()), MONTH(TODAY()), 1)
+			VAR LastForecastMonth =
+			    EDATE(FirstForecastMonth, 11)
+			RETURN
+			IF(
+			    MonthToTest >= FirstForecastMonth
+			        && MonthToTest <= LastForecastMonth,
+			    1,
+			    0
+			)
+		formatString: 0
+		lineageTag: a33132b2-5558-4089-8af7-0770e3ff51f7
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_Date = calculated
+		mode: import
+		source = ```
+				
+				VAR StartDate = DATE(YEAR(TODAY()) - 3, 1, 1)
+				VAR EndDate   = DATE(YEAR(TODAY()) + 2, 12, 31)
+				RETURN
+				ADDCOLUMNS(
+				    CALENDAR(StartDate, EndDate),
+				    "MonthStart", DATE(YEAR([Date]), MONTH([Date]), 1),
+				    "Year", YEAR([Date]),
+				    "MonthNumber", MONTH([Date]),
+				    "MonthName", FORMAT([Date], "mmm"),
+				    "YearMonth", FORMAT([Date], "yyyy-MM"),
+				    "YearMonthSort", YEAR([Date]) * 100 + MONTH([Date])
+				)
+				
+				```
+
+	annotation PBI_Id = 87a73c3270d942708983752b588de0db
+

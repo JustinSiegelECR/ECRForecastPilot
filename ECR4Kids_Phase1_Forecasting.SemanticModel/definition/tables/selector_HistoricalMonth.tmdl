@@ -1,0 +1,41 @@
+table selector_HistoricalMonth
+	lineageTag: a8d0b611-6e6a-4ac8-b1d6-fa7a95531f34
+
+	column MonthStart
+		formatString: General Date
+		lineageTag: ab457867-a839-4688-baf6-cc0cb44a3920
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthStart]
+
+		variation Variation
+			isDefault
+			relationship: 58c9f2c6-70de-4927-a99b-ea7fa1f13cbc
+			defaultHierarchy: LocalDateTable_99a6f825-a071-4380-9be3-603cb3bd8b42.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonth
+		lineageTag: b454468d-f3f2-4275-8a14-a811ea4c3941
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [YearMonth]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition selector_HistoricalMonth = calculated
+		mode: import
+		source = ```
+				
+				DISTINCT(
+				    SELECTCOLUMNS(
+				        dim_Date,
+				        "MonthStart", dim_Date[MonthStart],
+				        "YearMonth", dim_Date[YearMonth]
+				    )
+				)
+				
+				```
+
+	annotation PBI_Id = 34f253bca062426cb97637feed6bd21f
+

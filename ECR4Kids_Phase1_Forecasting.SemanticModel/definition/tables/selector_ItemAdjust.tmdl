@@ -1,0 +1,33 @@
+table selector_ItemAdjust
+	lineageTag: 0e9319fc-7a04-4ca6-bb61-1e0b33d9f3b7
+
+	column Item_No
+		lineageTag: b399b689-6e72-48bb-8672-614190c12261
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Item_No]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemDisplay
+		lineageTag: 4c6c9c2d-c3c8-4e1b-a869-7b9a86f1a689
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ItemDisplay]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition selector_ItemAdjust = calculated
+		mode: import
+		source = ```
+				
+				SELECTCOLUMNS(
+				    dim_Item,
+				    "Item_No", dim_Item[Item_No],
+				    "ItemDisplay", dim_Item[ItemDisplay]
+				)
+				
+				```
+
+	annotation PBI_Id = e11f63224d4c4bdf9691339fcfa60bff
+

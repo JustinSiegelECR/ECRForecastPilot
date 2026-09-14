@@ -1,0 +1,25 @@
+table selector_SeasonalityProfile
+	lineageTag: 11fc504d-c157-491a-b613-21f90684e4a4
+
+	column ProfileName
+		dataType: string
+		lineageTag: 2be51967-419f-47ea-b31f-faa79ac1d7c3
+		summarizeBy: none
+		sourceColumn: ProfileName
+
+		annotation SummarizationSetBy = Automatic
+
+	partition selector_SeasonalityProfile = m
+		mode: import
+		source =
+				let
+				    Source = dim_SeasonalityProfileMonth,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"ProfileName"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

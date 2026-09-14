@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ECR4Kids_Phase1_Forecasting"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8ebbe3bc-1248-401b-84bf-1be69fa59165"
+  }
+}

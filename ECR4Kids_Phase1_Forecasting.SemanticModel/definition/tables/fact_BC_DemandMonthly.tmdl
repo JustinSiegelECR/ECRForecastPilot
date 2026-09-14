@@ -1,0 +1,59 @@
+table fact_BC_DemandMonthly
+	lineageTag: 0c54c2cb-64aa-48f9-aab6-b906a5ce2aff
+
+	column ItemNo
+		dataType: string
+		lineageTag: 83fdd482-0261-40fa-9474-98f2bc341d6c
+		summarizeBy: none
+		sourceColumn: ItemNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: dc067f97-0423-47ae-8ca0-b73d37e5ebdb
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Units
+		dataType: int64
+		formatString: 0
+		lineageTag: 777d0b90-02fe-4eba-b29d-f091d46307ad
+		summarizeBy: sum
+		sourceColumn: Units
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: 6a5537fa-ad6a-4155-804a-8a62423b74b8
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_BC_DemandMonthly = m
+		mode: import
+		source =
+				let
+				    Source = stg_BC_ItemLedgerEntries,
+				    #"Added Custom" = Table.AddColumn(Source, "ActualUnits", each -[InvoicedQuantity]),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "MonthStart", each Date.StartOfMonth([Posting_Date])),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"MonthStart"}),
+				    #"Added Custom2" = Table.AddColumn(#"Removed Columns", "MonthStart", each Date.StartOfMonth([PostingDate])),
+				    #"Grouped Rows" = Table.Group(#"Added Custom2", {"ItemNo", "MonthStart"}, {{"BCUnits", each List.Sum([ActualUnits]), type number}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Grouped Rows",{{"BCUnits", "Units"}}),
+				    #"Added Custom3" = Table.AddColumn(#"Renamed Columns", "Source", each "Business Central"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom3",{{"MonthStart", type date}, {"Units", Int64.Type}, {"Source", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

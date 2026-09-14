@@ -1,0 +1,127 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "ab601b1f0049067cc32a",
+  "position": {
+    "x": 15.714285714285715,
+    "y": 1100,
+    "z": 15004,
+    "height": 284.28571428571428,
+    "width": 385.71428571428572,
+    "tabOrder": 15004
+  },
+  "visual": {
+    "visualType": "PowerApps_PBI_CV_C29F1DCC_81F5_4973_94AD_0517D44CC06A",
+    "query": {
+      "queryState": {
+        "table": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "selector_ItemAdjust"
+                    }
+                  },
+                  "Property": "Item_No"
+                }
+              },
+              "queryRef": "selector_ItemAdjust.Item_No",
+              "nativeQueryRef": "Item_No"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Selected Item Description"
+                }
+              },
+              "queryRef": "_Measures.Selected Item Description",
+              "nativeQueryRef": "Selected Item Description"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Saved Forecast Tier"
+                }
+              },
+              "queryRef": "_Measures.Saved Forecast Tier",
+              "nativeQueryRef": "Saved Forecast Tier"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Saved Seasonality Profile"
+                }
+              },
+              "queryRef": "_Measures.Saved Seasonality Profile",
+              "nativeQueryRef": "Saved Seasonality Profile"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Historical Month to Adjust"
+                }
+              },
+              "queryRef": "_Measures.Historical Month to Adjust",
+              "nativeQueryRef": "Historical Month to Adjust"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "selector_ItemAdjust"
+                  }
+                },
+                "Property": "Item_No"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "someSettings": {
+              "expr": {
+                "Literal": {
+                  "Value": "'3239412100'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

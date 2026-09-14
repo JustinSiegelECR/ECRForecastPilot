@@ -1,0 +1,47 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["BC Production Company Data","stg_BC_SalesPrices","stg_BC_Items","stg_BC_ItemLedgerEntries","fact_BC_DemandMonthly","fact_AmazonVC_DemandMonthly","fact_DemandComponentsMonthly","dim_Item","dim_RetailPrice","qry_PriceExceptions","dim_SeasonalityProfileMonth","selector_SeasonalityProfile","fact_SKUForecastSettings","fact_MonthlyAdjustments","_Measures"]
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+ref table fact_BC_DemandMonthly
+ref table DateTableTemplate_d8209ab1-c33c-4f6d-b0a4-6dcb6a6ed81e
+ref table fact_AmazonVC_DemandMonthly
+ref table LocalDateTable_e81cfc77-97ee-4b12-ab54-24c747685171
+ref table fact_DemandComponentsMonthly
+ref table LocalDateTable_fd490c4a-fcd7-408d-8a16-3ecaf74b25a0
+ref table dim_Item
+ref table dim_RetailPrice
+ref table LocalDateTable_35d15374-cb5b-4985-897f-7d5116aa19b3
+ref table LocalDateTable_b004b141-d04c-4abd-bb50-869bc78b290d
+ref table dim_SeasonalityProfileMonth
+ref table selector_SeasonalityProfile
+ref table fact_SKUForecastSettings
+ref table LocalDateTable_5a2d8d1c-f5f7-4783-ad1c-e9b2e5540203
+ref table LocalDateTable_0657e59f-4f96-4a34-b21a-d65e4ec60375
+ref table LocalDateTable_5e898022-5207-4e56-8951-1632557751a2
+ref table fact_MonthlyAdjustments
+ref table LocalDateTable_3ad9fc89-0711-4582-b5da-79529cb1b822
+ref table LocalDateTable_413d8a07-e12c-484f-b13f-9c2b5e02b446
+ref table LocalDateTable_13b57d3e-3b66-457b-b060-69f82fe9bbcd
+ref table dim_Date
+ref table selector_ForecastTier
+ref table selector_HistoricalMonth
+ref table LocalDateTable_99a6f825-a071-4380-9be3-603cb3bd8b42
+ref table selector_ItemAdjust
+ref table _Measures
+ref table Table
+ref table model_RefreshInfo
+ref table LocalDateTable_9513063a-aa67-4153-a231-fbbc190c3b32
+
+ref cultureInfo en-US
+

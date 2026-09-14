@@ -1,0 +1,106 @@
+table dim_RetailPrice
+	lineageTag: d62737c3-14a5-45d8-a4a0-9d929cb968f0
+
+	column ItemNumber
+		dataType: string
+		lineageTag: 39345d73-5414-49cd-8c9f-74e7360ebc22
+		summarizeBy: none
+		sourceColumn: ItemNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesCode
+		dataType: string
+		lineageTag: f24e0f02-3d0c-436c-8960-ab5da2a50d3b
+		summarizeBy: none
+		sourceColumn: SalesCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSalesCodeKey
+		dataType: string
+		lineageTag: 29ab5bb4-2871-4948-ac81-47220af3dc9e
+		summarizeBy: none
+		sourceColumn: ItemSalesCodeKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column RetailPrice
+		dataType: double
+		lineageTag: 47f51dd6-815a-4031-98ed-3a0d4d685954
+		summarizeBy: sum
+		sourceColumn: RetailPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CurrencyCode
+		dataType: string
+		lineageTag: 8a866195-3298-413f-8227-36381cfd8a0e
+		summarizeBy: none
+		sourceColumn: CurrencyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column StartingDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 84e96e4a-d67a-40b0-babc-3d0597b2d838
+		summarizeBy: none
+		sourceColumn: StartingDate
+
+		variation Variation
+			isDefault
+			relationship: 8b122fc7-db3c-465b-b640-9c6eb3837f2d
+			defaultHierarchy: LocalDateTable_35d15374-cb5b-4985-897f-7d5116aa19b3.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column endingDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 296f4ee2-1e2a-4d93-a938-85eeb2b3b7bb
+		summarizeBy: none
+		sourceColumn: endingDate
+
+		variation Variation
+			isDefault
+			relationship: 2337a82d-8fa7-4bbe-b469-4b719ae49b19
+			defaultHierarchy: LocalDateTable_b004b141-d04c-4abd-bb50-869bc78b290d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column UnitOfMeasureCode
+		dataType: string
+		lineageTag: d7dc5bc5-5623-4f42-bcd3-ff67ad0410aa
+		summarizeBy: none
+		sourceColumn: UnitOfMeasureCode
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_RetailPrice = m
+		mode: import
+		source =
+				let
+				    Source = stg_BC_SalesPrices,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"itemNumber", "salesCode", "currencyCode", "startingDate", "endingDate", "unitOfMeasureCode", "unitPrice"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"unitPrice", "RetailPrice"}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Renamed Columns",{{"itemNumber", "ItemNumber"}}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Renamed Columns1",{{"salesCode", "SalesCode"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns2", "ItemSalesCodeKey", each [ItemNumber] & "|" & [SalesCode]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"ItemSalesCodeKey", type text}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([SalesCode] = "B05" or [SalesCode] = "B10" or [SalesCode] = "B15" or [SalesCode] = "B20" or [SalesCode] = "B25" or [SalesCode] = "B30" or [SalesCode] = "BE" or [SalesCode] = "M10" or [SalesCode] = "M15" or [SalesCode] = "M20" or [SalesCode] = "M25" or [SalesCode] = "M30" or [SalesCode] = "M5" or [SalesCode] = "MP")),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Filtered Rows",{"ItemNumber", "SalesCode", "ItemSalesCodeKey", "RetailPrice", "currencyCode", "startingDate", "endingDate", "unitOfMeasureCode"}),
+				    #"Renamed Columns3" = Table.RenameColumns(#"Reordered Columns",{{"startingDate", "StartingDate"}, {"currencyCode", "CurrencyCode"}, {"unitOfMeasureCode", "UnitOfMeasureCode"}})
+				in
+				    #"Renamed Columns3"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

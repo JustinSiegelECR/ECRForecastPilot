@@ -1,0 +1,76 @@
+expression 'BC Production Company Data' =
+		let
+		    Source = OData.Feed("https://api.businesscentral.dynamics.com/v2.0/167f1539-8c54-4890-98f6-44439207dd18/Production/api/v2.0/companies", null, [Implementation="2.0"])
+		in
+		    Source
+	lineageTag: 2ac9adad-ded7-4786-85ea-777aef096c01
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_BC_SalesPrices =
+		let
+		    Source = OData.Feed("https://api.businesscentral.dynamics.com/v2.0/167f1539-8c54-4890-98f6-44439207dd18/Production/api/ecr4kids/powerbi/v1.0/companies(e2148fff-8dd8-ec11-8e7f-000d3a557454)/salesPrices", null, [Implementation="2.0"]),
+		    #"Filtered Rows" = Table.SelectRows(Source, each [endingDate] = #date(1, 1, 1))
+		in
+		    #"Filtered Rows"
+	lineageTag: 7f0cfac4-6a37-4a40-90f8-d040e033cca6
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_BC_Items =
+		let
+		    Source = Dynamics365BusinessCentral.ApiContentsWithOptions(null, null, null, null),
+		    PRODUCTION = Source{[Name="PRODUCTION"]}[Data],
+		    ECR4Kids = PRODUCTION{[Name="ECR4Kids"]}[Data],
+		    WebServices = ECR4Kids{[Name="WebServices"]}[Data],
+		    Item_Card_table = WebServices{[Name="Item_Card",Signature="table"]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(Item_Card_table,{"Description_2", "Blocked", "3P_SOD", "Type", "Last_Date_Modified", "GTIN", "ItemUpcEanNumber_SOD", "Item_Category_Code", "SyncToEcom", "IsMaster", "IsFBA", "F3_Inventory_Max_DateTime", "DIVendorCode_SOD", "Manufacturer_Code", "Service_Item_Group", "Automatic_Ext_Texts", "Common_Item_No", "Purchasing_Code", "VariantMandatoryDefaultYes", "VariantMandatoryDefaultNo", "Compliance_Block_SOD", "Statistics_Group", "No_2", "Alternative_Item_No", "Ava_AFC_Transaction_Type", "Ava_AFC_Service_Type", "Ava_AFC_Sales_Type", "Ava_VAT_isGoodsSecondHand", "Shelf_No", "Created_From_Nonstock_Item", "Search_Description", "Inventory", "InventoryNonFoundation", "Qty_on_Purch_Order", "Qty_on_Prod_Order", "Qty_on_Component_Lines", "Qty_on_Sales_Order", "Qty_on_Service_Order", "Qty_on_Job_Order", "Qty_on_Assembly_Order", "Qty_on_Asm_Component", "Qty_on_Blanket_Sales_Order", "Qty_on_Blanket_Purch_Order", "StockoutWarningDefaultYes", "StockoutWarningDefaultNo", "PreventNegInventoryDefaultYes", "PreventNegInventoryDefaultNo", "Net_Weight", "Gross_Weight", "Unit_Volume", "AssembledHeight_SOD", "AssembledWeight_SOD", "AssembledLength_SOD", "AssembledWidth_SOD", "SAT_Item_Classification", "SAT_Hazardous_Material", "SAT_Packaging_Type", "SAT_Material_Type", "Over_Receipt_Code", "Not_SIOC_SOD", "Pack_QTY_SOD", "Trans_Ord_Receipt_Qty", "Trans_Ord_Shipment_Qty", "Qty_in_Transit", "Costing_Method", "Standard_Cost", "Unit_Cost", "Indirect_Cost_Percent", "Last_Direct_Cost", "Net_Invoiced_Qty", "Cost_is_Adjusted", "Excluded_from_Cost_Adjustment", "Cost_is_Posted_to_G_L", "Inventory_Value_Zero", "SpecialPurchPriceListTxt", "SpecialPurchPricesAndDiscountsTxt", "Gen_Prod_Posting_Group", "VAT_Prod_Posting_Group", "Tax_Group_Code", "Wthldg_Tax_Prod_Post_Group", "Inventory_Posting_Group", "Default_Deferral_Template_Code", "Tariff_No", "Duty_Due_Percent_SOD", "Duty_Code_SOD", "Duty_Class_SOD", "CanadaTariffNo_SOD", "301_Tariff_SOD", "301_Exl_Tariff_SOD", "LD_Tariff_SOD", "LaceyAct_SOD", "TSCA_SOD", "TSCA_TYPE_SOD", "Country_Region_of_Origin_Code", "Unit_Price", "CalcUnitPriceExclVAT", "Price_Includes_VAT", "Price_Profit_Calculation", "Profit_Percent", "SpecialSalesPriceListTxt", "SpecialPricesAndDiscountsTxt", "Allow_Invoice_Disc", "AmzPR_SOD", "AmzDF_SOD", "3PAMZ_SOD", "3PWM_SOD", "3PMACYS_SOD", "3POTC_SOD", "3PSHOPIFY_SOD", "3PTGT_SOD", "WAYFAIR_SOD", "Customer_Price_Group_SOD", "Item_Disc_Group", "Sales_Unit_of_Measure", "Service_Commitment_Option", "Sales_Blocked", "SalesOrderMultiple_SOD", "Service_Blocked", "Application_Wksh_User_ID", "VAT_Bus_Posting_Gr_Price", "Lead_Time_Calculation", "ManufacturingPoint_SOD", "Vendor_Item_No", "Purch_Unit_of_Measure", "Purchasing_Blocked", "FcstDesignation_SOD", "AmzDI_SOD", "Supply_Model_SOD", "Brand_SOD", "UsageDataSupplierRefExists", "Manufacturing_Policy", "AntiTip_SOD", "Routing_No", "Production_BOM_No", "Rounding_Precision", "Flushing_Method", "Overhead_Rate", "Scrap_Percent", "Lot_Size", "Allow_Whse_Overpick", "Production_Blocked", "Assembly_Policy", "AssemblyBOM", "Item_Box_Qty_SOD", "Reordering_Policy", "Reserve", "Order_Tracking_Policy", "Stockkeeping_Unit_Exists", "Dampener_Period", "Dampener_Quantity", "Critical", "Safety_Lead_Time", "Safety_Stock_Quantity", "Include_Inventory", "Lot_Accumulation_Period", "Rescheduling_Period", "Reorder_Point", "Reorder_Quantity", "Maximum_Inventory", "Overflow_Level", "Time_Bucket", "Minimum_Order_Quantity", "Maximum_Order_Quantity", "Order_Multiple", "Item_Tracking_Code", "Serial_Nos", "Lot_Nos", "Expiration_Calculation", "Warehouse_Class_Code", "Special_Equipment_Code", "Put_away_Template_Code", "Put_away_Unit_of_Measure_Code", "Phys_Invt_Counting_Period_Code", "Last_Phys_Invt_Date", "Last_Counting_Period_Update", "Next_Counting_Start_Date", "Next_Counting_End_Date", "Identifier_Code", "Use_Cross_Docking", "GHG_Credit", "Carbon_Credit_Per_UOM", "Sust_Cert_No", "Sust_Cert_Name", "Default_Sust_Account", "Default_CO2_Emission", "Default_CH4_Emission", "Default_N2O_Emission", "CO2e_per_Unit", "Item_of_Concern", "Recyclability_Percentage", "Energy_Efficiency_Rating", "End_of_Life_Information", "Source_of_Emission_Data", "Emission_Verified", "CBAM_Compliance", "EPR_Category", "Material_Composition_No", "Total_EPR_Weight", "EPR_Fees_Per_Unit", "End_of_Life_Disposal_Req", "Carbon_Tracking_Method", "Product_Classification_Type", "Product_Classification_Code", "Product_Classification_Name", "Global_Dimension_1_Filter", "Global_Dimension_2_Filter", "Location_Filter", "Drop_Shipment_Filter", "Variant_Filter", "Lot_No_Filter", "Serial_No_Filter", "Unit_of_Measure_Filter", "Package_No_Filter", "Date_Filter", "Item_Category_Code_Link", "Country_Region_of_Origin_Code_Link", "Sales_Unit_of_Measure_Link", "Purch_Unit_of_Measure_Link", "Serial_Nos_Link", "Lot_Nos_Link", "Put_away_Unit_of_Measure_Code_Link", "ETag"})
+		in
+		    #"Removed Columns"
+	lineageTag: 1c4960d5-08b2-40f6-a596-068273fc4ef4
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_BC_ItemLedgerEntries =
+		let
+		    Source = Dynamics365BusinessCentral.ApiContentsWithOptions(null, null, null, null),
+		    PRODUCTION = Source{[Name="PRODUCTION"]}[Data],
+		    ECR4Kids = PRODUCTION{[Name="ECR4Kids"]}[Data],
+		    Advanced = ECR4Kids{[Name="Advanced"]}[Data],
+		    #"microsoft/analytics/v1.0" = Advanced{[Name="microsoft/analytics/v1.0"]}[Data],
+		    itemLedgerEntries_table = #"microsoft/analytics/v1.0"{[Name="itemLedgerEntries",Signature="table"]}[Data],
+		    #"Renamed Columns" = Table.RenameColumns(itemLedgerEntries_table,{{"entryNo", "EntryNo"}, {"sourceNo", "SourceNo"}, {"documentNo", "DocumentNo"}, {"documentType", "DocumentType"}, {"postingDate", "PostingDate"}, {"itemNo", "ItemNo"}, {"locationCode", "LocationCode"}, {"invoicedQuantity", "InvoicedQuantity"}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Renamed Columns",{"EntryNo", "entryType", "SourceNo", "DocumentNo", "DocumentType", "PostingDate", "ItemNo", "LocationCode", "InvoicedQuantity"}),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Removed Other Columns",{{"entryType", "EntryType"}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns1", each ([EntryType] = "Sale")),
+		    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each not Text.StartsWith([SourceNo], "206")),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows1",{{"EntryNo", Int64.Type}}),
+		    #"Filtered Rows2" = Table.SelectRows(#"Changed Type", each not Text.StartsWith([SourceNo], "206")),
+		    #"Filtered Rows3" = Table.SelectRows(#"Filtered Rows2", each Date.IsInPreviousNMonths([PostingDate], 24))
+		in
+		    #"Filtered Rows3"
+	lineageTag: d13ef125-4409-4bf1-af87-ae967d36b905
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression qry_PriceExceptions =
+		let
+		    Source = dim_RetailPrice,
+		    #"Grouped Rows" = Table.Group(Source, {"ItemNumber", "SalesCode"}, {{"ActivePriceCount", each Table.RowCount(_), Int64.Type}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Grouped Rows", each [ActivePriceCount] > 1)
+		in
+		    #"Filtered Rows"
+	lineageTag: 14746eaa-d7b0-4fbe-9df6-3074adf09c7d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

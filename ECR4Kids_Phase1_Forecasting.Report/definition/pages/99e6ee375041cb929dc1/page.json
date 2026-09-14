@@ -1,0 +1,75 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "99e6ee375041cb929dc1",
+  "displayName": "Forecast Workspace",
+  "displayOption": "ActualSize",
+  "height": 1800,
+  "width": 1280,
+  "objects": {
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "304L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "c5247f0733ea71a89e38",
+      "target": "fa94bd67806b1410c014",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c5247f0733ea71a89e38",
+      "target": "2e847400414d92e36045",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c5247f0733ea71a89e38",
+      "target": "da082757e38dee70a6e4",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c5247f0733ea71a89e38",
+      "target": "aae51b66c59443c4ee81",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c5247f0733ea71a89e38",
+      "target": "16ca3fec541ce958aa15",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c5247f0733ea71a89e38",
+      "target": "196ec2ab8c6267c5d216",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c5247f0733ea71a89e38",
+      "target": "3fd2f11986d809ab8549",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c5247f0733ea71a89e38",
+      "target": "a50d07e336dd2c8cd2b1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c5247f0733ea71a89e38",
+      "target": "7ebb8f153809033bc650",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c5247f0733ea71a89e38",
+      "target": "588128de365cd3238205",
+      "type": "DataFilter"
+    }
+  ]
+}

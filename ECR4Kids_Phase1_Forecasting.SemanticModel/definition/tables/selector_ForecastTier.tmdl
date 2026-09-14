@@ -1,0 +1,52 @@
+table selector_ForecastTier
+	lineageTag: f8713535-baa3-4c91-9de3-c352ccd05042
+
+	column Tier
+		lineageTag: ed902df2-5cc3-416d-9c22-e367ebf87c59
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tier]
+		sortByColumn: Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column TierPct
+		lineageTag: 05d49a66-74b9-4db2-9795-f6d131dfbed0
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [TierPct]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Sort
+		formatString: 0
+		lineageTag: 15488a7a-0e93-43c1-b806-b03505343092
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition selector_ForecastTier = calculated
+		mode: import
+		source = ```
+				
+				DATATABLE(
+				    "Tier", STRING, "TierPct", DOUBLE, "Sort", INTEGER,
+				    {
+				        {"Significant Decline", -0.20, 1},
+				        {"Moderate Decline", -0.10, 2},
+				        {"Slight Decline", -0.05, 3},
+				        {"Baseline", 0.00, 4},
+				        {"Slight Growth", 0.05, 5},
+				        {"Moderate Growth", 0.10, 6},
+				        {"Significant Growth", 0.20, 7}
+				    }
+				)
+				
+				```
+
+	annotation PBI_Id = 9487ad7862e148f1951ea10b4bf5fd0f
+

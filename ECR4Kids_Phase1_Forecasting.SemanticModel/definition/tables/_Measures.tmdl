@@ -1,0 +1,590 @@
+table _Measures
+	lineageTag: 31fb34fb-8019-4be1-8442-cd989d891d62
+
+	measure 'Last Complete Month' = EOMONTH(TODAY(), -1)
+		formatString: General Date
+		lineageTag: 6ce60dce-0331-4a70-8322-3ada3e38ca9b
+
+	measure 'Actual Units' = SUM(fact_BC_DemandMonthly[Units])
+		formatString: 0
+		lineageTag: 28f6fc7c-a14d-4fca-be0a-3b2d65cbadef
+
+	measure 'Trailing 12 Actual Units' = ```
+			
+			VAR EndDate = [Last Complete Month]
+			VAR StartDate = EOMONTH(EndDate, -12) + 1
+			RETURN
+			CALCULATE(
+			    [Actual Units],
+			    DATESBETWEEN(dim_Date[Date], StartDate, EndDate)
+			)
+			
+			```
+		formatString: 0
+		lineageTag: f53be801-8fe1-40d7-b9f3-d8f23a0e1b39
+
+	measure 'Item to Adjust' = SELECTEDVALUE(selector_ItemAdjust[Item_No])
+		lineageTag: 51762dad-c2d5-4303-8055-f29e06a58f04
+
+	measure 'Saved Seasonality Profile' = ```
+			
+			COALESCE(
+			    SELECTEDVALUE(fact_SKUForecastSettings[SeasonalityProfile]),
+			    "Industry Standard"
+			)
+			
+			```
+		lineageTag: 2600c505-eed6-4671-9442-05ee2d66c094
+
+	measure 'Preview Seasonality Profile' = SELECTEDVALUE(selector_SeasonalityProfile[ProfileName])
+		lineageTag: 3cc7cbce-75f0-4d08-97a7-4755c035188a
+
+	measure 'Effective Seasonality Profile' = ```
+			
+			VAR CurrentItem = SELECTEDVALUE(dim_Item[Item_No])
+			VAR PreviewItem = [Item to Adjust]
+			VAR PreviewProfile = [Preview Seasonality Profile]
+			RETURN
+			IF(
+			    CurrentItem = PreviewItem && NOT ISBLANK(PreviewProfile),
+			    PreviewProfile,
+			    [Saved Seasonality Profile]
+			)
+			
+			```
+		lineageTag: 25a00848-a287-443f-9147-42cf11548390
+
+	measure 'Seasonality %' = ```
+			
+			VAR SelectedProfile = [Effective Seasonality Profile]
+			VAR SelectedMonthNumber = SELECTEDVALUE(dim_Date[MonthNumber])
+			RETURN
+			CALCULATE(
+			    MAX(dim_SeasonalityProfileMonth[SeasonalityPct]),
+			    FILTER(
+			        ALL(dim_SeasonalityProfileMonth),
+			        dim_SeasonalityProfileMonth[ProfileName] = SelectedProfile
+			            && dim_SeasonalityProfileMonth[MonthNumber] = SelectedMonthNumber
+			    )
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: f88cda65-43f6-4619-8ea2-b8e559e0ac37
+
+	measure 'Calculated Annualized Units' = DIVIDE([Actual Units], [Seasonality %])
+		lineageTag: 5dadec1a-f697-48c2-ad14-1b74f9f010ae
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Month Is Excluded' = ```
+			
+			COALESCE(
+			    SELECTEDVALUE(fact_MonthlyAdjustments[IsExcluded]),
+			    FALSE()
+			)
+			
+			```
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1deb6893-9958-47f8-bb1b-a5c3eb1f8cc1
+
+	measure 'Saved Month Annualized Override' = ```
+			
+			SELECTEDVALUE(fact_MonthlyAdjustments[AnnualizedRunRateOverride])
+			
+			```
+		formatString: 0
+		lineageTag: 09d34560-824c-4b69-a26d-50c37081f2d3
+
+	measure 'Eligible Annualized Units' = ```
+			
+			IF(
+			    [Month Is Excluded],
+			    BLANK(),
+			    COALESCE([Saved Month Annualized Override], [Calculated Annualized Units])
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 063ee1b1-1492-4c48-99f3-c6afec97bef7
+
+	measure 'Six Month Eligible Baseline' =
+			
+			VAR EndMonth =
+			    DATE(
+			        YEAR([Last Complete Month]),
+			        MONTH([Last Complete Month]),
+			        1
+			    )
+			VAR CandidateMonths =
+			    CALCULATETABLE(
+			        VALUES(dim_Date[MonthStart]),
+			        REMOVEFILTERS(dim_Date),
+			        dim_Date[MonthStart] <= EndMonth
+			    )
+			VAR MonthsWithValues =
+			    ADDCOLUMNS(
+			        CandidateMonths,
+			        "@EligibleValue",
+			            VAR ThisMonth = dim_Date[MonthStart]
+			            RETURN
+			                CALCULATE(
+			                    [Eligible Annualized Units],
+			                    REMOVEFILTERS(dim_Date),
+			                    dim_Date[MonthStart] = ThisMonth
+			                )
+			    )
+			VAR EligibleMonths =
+			    FILTER(
+			        MonthsWithValues,
+			        NOT ISBLANK([@EligibleValue])
+			    )
+			VAR LatestSixMonths =
+			    TOPN(
+			        6,
+			        EligibleMonths,
+			        dim_Date[MonthStart],
+			        DESC
+			    )
+			RETURN
+			AVERAGEX(
+			    LatestSixMonths,
+			    [@EligibleValue]
+			)
+		formatString: 0
+		lineageTag: 2d8ef76d-406b-49cf-a7ec-3981afc1bc47
+
+	measure 'Recent 3 Eligible Avg' =
+			
+			VAR EndMonth =
+			    DATE(
+			        YEAR([Last Complete Month]),
+			        MONTH([Last Complete Month]),
+			        1
+			    )
+			VAR CandidateMonths =
+			    CALCULATETABLE(
+			        VALUES(dim_Date[MonthStart]),
+			        REMOVEFILTERS(dim_Date),
+			        dim_Date[MonthStart] <= EndMonth
+			    )
+			VAR MonthsWithValues =
+			    ADDCOLUMNS(
+			        CandidateMonths,
+			        "@EligibleValue",
+			            VAR ThisMonth = dim_Date[MonthStart]
+			            RETURN
+			                CALCULATE(
+			                    [Eligible Annualized Units],
+			                    REMOVEFILTERS(dim_Date),
+			                    dim_Date[MonthStart] = ThisMonth
+			                )
+			    )
+			VAR EligibleMonths =
+			    FILTER(
+			        MonthsWithValues,
+			        NOT ISBLANK([@EligibleValue])
+			    )
+			VAR LatestThreeMonths =
+			    TOPN(
+			        3,
+			        EligibleMonths,
+			        dim_Date[MonthStart],
+			        DESC
+			    )
+			RETURN
+			AVERAGEX(
+			    LatestThreeMonths,
+			    [@EligibleValue]
+			)
+		formatString: 0
+		lineageTag: 13982782-0e76-4760-8f76-22bfcb737293
+
+	measure 'Prior 3 Eligible Avg' =
+			
+			VAR EndMonth =
+			    DATE(
+			        YEAR([Last Complete Month]),
+			        MONTH([Last Complete Month]),
+			        1
+			    )
+			VAR CandidateMonths =
+			    CALCULATETABLE(
+			        VALUES(dim_Date[MonthStart]),
+			        REMOVEFILTERS(dim_Date),
+			        dim_Date[MonthStart] <= EndMonth
+			    )
+			VAR MonthsWithValues =
+			    ADDCOLUMNS(
+			        CandidateMonths,
+			        "@EligibleValue",
+			            VAR ThisMonth = dim_Date[MonthStart]
+			            RETURN
+			                CALCULATE(
+			                    [Eligible Annualized Units],
+			                    REMOVEFILTERS(dim_Date),
+			                    dim_Date[MonthStart] = ThisMonth
+			                )
+			    )
+			VAR EligibleMonths =
+			    FILTER(
+			        MonthsWithValues,
+			        NOT ISBLANK([@EligibleValue])
+			    )
+			VAR LatestSixMonths =
+			    TOPN(
+			        6,
+			        EligibleMonths,
+			        dim_Date[MonthStart],
+			        DESC
+			    )
+			VAR LatestThreeMonths =
+			    TOPN(
+			        3,
+			        LatestSixMonths,
+			        dim_Date[MonthStart],
+			        DESC
+			    )
+			VAR PreviousThreeMonths =
+			    EXCEPT(
+			        LatestSixMonths,
+			        LatestThreeMonths
+			    )
+			RETURN
+			AVERAGEX(
+			    PreviousThreeMonths,
+			    [@EligibleValue]
+			)
+		formatString: 0
+		lineageTag: a04283da-9b8b-4e7b-b208-a44a12330912
+
+	measure 'Six Month Change %' = ```
+			
+			DIVIDE(
+			    [Recent 3 Eligible Avg] - [Prior 3 Eligible Avg],
+			    [Prior 3 Eligible Avg]
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: cf9506e9-367d-4701-8e5c-3c31b6d9dcfa
+
+	measure 'Suggested Tier' =
+			
+			VAR ChangePct = [Six Month Change %]
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(ChangePct), "Insufficient Data",
+			    ChangePct <= -0.20, "Significant Decline",
+			    ChangePct <= -0.10, "Moderate Decline",
+			    ChangePct <= -0.05, "Slight Decline",
+			    ChangePct < 0.05, "Baseline",
+			    ChangePct < 0.10, "Slight Growth",
+			    ChangePct < 0.20, "Moderate Growth",
+			    "Significant Growth"
+			)
+		lineageTag: 8efc0291-7f71-4a3d-959b-5deb38080e76
+
+	measure 'Saved Forecast Tier' = ```
+			
+			COALESCE(
+			    SELECTEDVALUE(fact_SKUForecastSettings[ForecastTier]),
+			    [Suggested Tier]
+			)
+			
+			```
+		lineageTag: b10abc57-3815-46ff-a09d-a0fd294d54ca
+
+	measure 'Preview Forecast Tier' = SELECTEDVALUE(selector_ForecastTier[Tier])
+		lineageTag: bb401163-ae47-4cd9-94b2-7fa293db8f09
+
+	measure 'Effective Forecast Tier' = ```
+			
+			VAR CurrentItem = SELECTEDVALUE(dim_Item[Item_No])
+			VAR PreviewItem = [Item to Adjust]
+			VAR PreviewTier = [Preview Forecast Tier]
+			RETURN
+			IF(
+			    CurrentItem = PreviewItem && NOT ISBLANK(PreviewTier),
+			    PreviewTier,
+			    [Saved Forecast Tier]
+			)
+			
+			```
+		lineageTag: e93d4c99-7b27-4336-aa33-689bc2bcda8d
+
+	measure 'Effective Tier %' = ```
+			
+			VAR TierName = [Effective Forecast Tier]
+			RETURN
+			MAXX(
+			    FILTER(
+			        ALL(selector_ForecastTier),
+			        selector_ForecastTier[Tier] = TierName
+			    ),
+			    selector_ForecastTier[TierPct]
+			)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 1ef196d4-99b0-4dab-8703-b32934bd2685
+
+	measure 'Final Annual Run Rate' = ```
+			
+			VAR ManualAnnualRate = SELECTEDVALUE(fact_SKUForecastSettings[CustomAnnualRunRate])
+			RETURN
+			COALESCE(
+			    ManualAnnualRate,
+			    [Six Month Eligible Baseline] * (1 + [Effective Tier %])
+			)
+			
+			```
+		formatString: 0
+		lineageTag: f82681c2-1a1f-4cb0-b08f-9d3a3b5ad710
+
+	measure 'Forward Month Forecast Units' = ```
+			
+			VAR ForecastMonth = SELECTEDVALUE(dim_Date[MonthStart])
+			VAR EndActualMonth = DATE(YEAR([Last Complete Month]), MONTH([Last Complete Month]), 1)
+			VAR FirstForecastMonth = EDATE(EndActualMonth, 1)
+			VAR LastForecastMonth = EDATE(EndActualMonth, 12)
+			RETURN
+			IF(
+			    ForecastMonth >= FirstForecastMonth
+			        && ForecastMonth <= LastForecastMonth,
+			    ROUND([Final Annual Run Rate] * [Seasonality %], 0),
+			    BLANK()
+			)
+			
+			```
+		formatString: 0
+		lineageTag: ddcc7f14-6c1d-4b58-a306-931f8c28752d
+
+	measure 'Forward 12 Units' = ```
+			
+			VAR EndActualMonth = DATE(YEAR([Last Complete Month]), MONTH([Last Complete Month]), 1)
+			VAR FirstForecastMonth = EDATE(EndActualMonth, 1)
+			VAR LastForecastMonth = EDATE(EndActualMonth, 12)
+			VAR ForecastMonths =
+			    FILTER(
+			        CALCULATETABLE(VALUES(dim_Date[MonthStart]), REMOVEFILTERS(dim_Date)),
+			        dim_Date[MonthStart] >= FirstForecastMonth
+			            && dim_Date[MonthStart] <= LastForecastMonth
+			    )
+			RETURN
+			SUMX(ForecastMonths, CALCULATE([Forward Month Forecast Units]))
+			
+			```
+		lineageTag: 0f16e202-0b36-469e-8d79-299420d8032f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Current Retail Price' = SELECTEDVALUE(dim_Item[RetailPrice])
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 5037c135-b553-4b5f-a3d8-93b3f06adc45
+
+	measure 'Monthly Retail Sales Potential' = [Forward Month Forecast Units] * [Current Retail Price]
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 1f1c2681-3984-445c-a347-bbbd3be81c45
+
+	measure 'Forward 12 Retail Potential' = ```
+			
+			VAR EndActualMonth = DATE(YEAR([Last Complete Month]), MONTH([Last Complete Month]), 1)
+			VAR FirstForecastMonth = EDATE(EndActualMonth, 1)
+			VAR LastForecastMonth = EDATE(EndActualMonth, 12)
+			VAR ForecastMonths =
+			    FILTER(
+			        CALCULATETABLE(VALUES(dim_Date[MonthStart]), REMOVEFILTERS(dim_Date)),
+			        dim_Date[MonthStart] >= FirstForecastMonth
+			            && dim_Date[MonthStart] <= LastForecastMonth
+			    )
+			RETURN
+			SUMX(ForecastMonths, CALCULATE([Monthly Retail Sales Potential]))
+			
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 798acb21-f9a9-49e0-a985-7f046f9e547f
+
+	measure 'Portfolio Forward 12 Units' = ```
+			
+			SUMX(
+			    VALUES(dim_Item[Item_No]),
+			    CALCULATE([Forward 12 Units])
+			)
+			
+			```
+		formatString: 0
+		lineageTag: d33947b4-5bb6-433b-b13a-8283b8cd87b8
+
+	measure 'Missing Retail Price SKU Count' = ```
+			
+			COUNTROWS(
+			    FILTER(
+			        VALUES(dim_Item[Item_No]),
+			        ISBLANK(CALCULATE([Current Retail Price]))
+			    )
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 27361795-ff0e-4160-bf66-a6fc0981be45
+
+	measure 'Portfolio Forward 12 Retail Potential' = ```
+			
+			SUMX(
+			    VALUES(dim_Item[Item_No]),
+			    CALCULATE([Forward 12 Retail Potential])
+			)
+			
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: c296c384-1cb7-4f8b-bdd4-db7f2c86e2fc
+
+	measure 'Show Trailing 12 Month' = ```
+			
+			VAR MonthToTest = SELECTEDVALUE(dim_Date[MonthStart])
+			VAR EndMonth = DATE(YEAR([Last Complete Month]), MONTH([Last Complete Month]), 1)
+			VAR StartMonth = EDATE(EndMonth, -11)
+			RETURN
+			IF(MonthToTest >= StartMonth && MonthToTest <= EndMonth, 1, 0)
+			
+			```
+		formatString: 0
+		lineageTag: 9f1cc679-5ea2-44fc-8393-4b099ab723ef
+
+	measure 'Show Forward 12 Month' = ```
+			
+			VAR MonthToTest = SELECTEDVALUE(dim_Date[MonthStart])
+			VAR EndMonth = DATE(YEAR([Last Complete Month]), MONTH([Last Complete Month]), 1)
+			RETURN
+			IF(MonthToTest >= EDATE(EndMonth, 1) && MonthToTest <= EDATE(EndMonth, 12), 1, 0)
+			
+			```
+		formatString: 0
+		lineageTag: e12e99b9-35a6-41cc-96f5-198548f6a86d
+
+	measure 'Show Trend Charts' = ```
+			
+			IF(HASONEVALUE(dim_Item[SalesFamily]), 1, 0)
+			
+			```
+		formatString: 0
+		lineageTag: 7d224f83-a9c3-4990-a69d-4521b4f2305d
+
+	measure 'Last Refreshed UTC' = MAX(model_RefreshInfo[RefreshedAtUTC])
+		formatString: mm/dd/yyyy h:nn AM/PM
+		lineageTag: e542e3b6-cb79-4b2f-bea2-26f40ae6f4e2
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	measure 'Selected Item Forward 12 Units' =
+			VAR SelectedItem = [Item to Adjust]
+			RETURN
+			IF(
+			    ISBLANK(SelectedItem),
+			    BLANK(),
+			    CALCULATE(
+			        [Forward 12 Units],
+			        FILTER(
+			            ALL(dim_Item[Item_No]),
+			            dim_Item[Item_No] = SelectedItem
+			        )
+			    )
+			)
+		formatString: #,0
+		lineageTag: f6658786-ea21-4f22-9795-6f6adc8ff534
+
+	measure 'Selected Item Forward 12 Retail Potential' =
+			VAR SelectedItem = [Item to Adjust]
+			RETURN
+			IF(
+			    ISBLANK(SelectedItem),
+			    BLANK(),
+			    CALCULATE(
+			        [Forward 12 Retail Potential],
+			        FILTER(
+			            ALL(dim_Item[Item_No]),
+			            dim_Item[Item_No] = SelectedItem
+			        )
+			    )
+			)
+		formatString: $#,0;($#,0);$#,0
+		lineageTag: 1d6860d2-68a8-47e7-9f1e-f87ad059b2e1
+
+	measure 'Historical Month to Adjust' = SELECTEDVALUE(selector_HistoricalMonth[MonthStart])
+		formatString: General Date
+		lineageTag: 89e987ce-42bc-4f9e-9f0f-c7dfd7d6fbae
+
+	measure 'Selected Item Description' =
+			VAR SelectedItem = [Item to Adjust]
+			RETURN
+			IF(
+			    ISBLANK(SelectedItem),
+			    BLANK(),
+			    CALCULATE(
+			        SELECTEDVALUE(dim_Item[Description]),
+			        FILTER(
+			            ALL(dim_Item[Item_No]),
+			            dim_Item[Item_No] = SelectedItem
+			        )
+			    )
+			)
+		lineageTag: fa40ab34-fbaa-4936-87f6-c96fe90eddbe
+
+	measure 'Selected Item Six Month Baseline' =
+			VAR SelectedItem = [Item to Adjust]
+			RETURN
+			IF(
+			    ISBLANK(SelectedItem),
+			    BLANK(),
+			    CALCULATE(
+			        [Six Month Eligible Baseline],
+			        FILTER(
+			            ALL(dim_Item[Item_No]),
+			            dim_Item[Item_No] = SelectedItem
+			        )
+			    )
+			)
+		formatString: #,0
+		lineageTag: fcae00e8-12e1-4050-8629-4701b6d2faae
+
+	measure 'Selected Item Suggested Tier' =
+			VAR SelectedItem = [Item to Adjust]
+			RETURN
+			IF(
+			    ISBLANK(SelectedItem),
+			    BLANK(),
+			    CALCULATE(
+			        [Suggested Tier],
+			        FILTER(
+			            ALL(dim_Item[Item_No]),
+			            dim_Item[Item_No] = SelectedItem
+			        )
+			    )
+			)
+		lineageTag: afc3fa45-2b88-43e2-af88-a159b50076d6
+
+	column 'Placeholder '
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aeff8355-4c1a-4d87-bb84-43763e4f7135
+		summarizeBy: sum
+		sourceColumn: "Placeholder "
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlSKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Placeholder " = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Placeholder ", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

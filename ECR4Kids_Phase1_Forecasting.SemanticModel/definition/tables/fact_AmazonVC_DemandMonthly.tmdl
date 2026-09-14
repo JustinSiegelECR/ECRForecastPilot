@@ -1,0 +1,72 @@
+table fact_AmazonVC_DemandMonthly
+	lineageTag: eaa5765b-aec6-438e-9c2d-48bf26657b1c
+
+	column Item_No
+		dataType: string
+		lineageTag: 2dc782de-accd-4c30-819c-1b86c6816a33
+		summarizeBy: none
+		sourceColumn: Item_No
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 84b79b7a-0564-415e-939b-1fda0065a1c2
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		variation Variation
+			isDefault
+			relationship: 9dca913e-0f1d-4017-94c8-262d8dd47801
+			defaultHierarchy: LocalDateTable_e81cfc77-97ee-4b12-ab54-24c747685171.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Units
+		dataType: int64
+		formatString: 0
+		lineageTag: dc529004-5ad9-4a17-a547-480d0f34bd35
+		summarizeBy: sum
+		sourceColumn: Units
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: 1a35c054-7f57-4b7b-8893-b38311bd523a
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_AmazonVC_DemandMonthly = m
+		mode: import
+		source =
+				let
+				    Source = SharePoint.Files("https://crisandiego.sharepoint.com/sites/PowerBI", [ApiVersion = 15]),
+				    #"AVC Sales Data xlsx_https://crisandiego sharepoint com/sites/PowerBI/Shared Documents/ECR4kids_Phase_1_Forecasting/" = Source{[Name="AVC Sales Data.xlsx",#"Folder Path"="https://crisandiego.sharepoint.com/sites/PowerBI/Shared Documents/ECR4kids_Phase_1_Forecasting/"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"AVC Sales Data xlsx_https://crisandiego sharepoint com/sites/PowerBI/Shared Documents/ECR4kids_Phase_1_Forecasting/"),
+				    tblAmazonVC_Table = #"Imported Excel Workbook"{[Item="tblAmazonVC",Kind="Table"]}[Data],
+				    #"Renamed Columns" = Table.RenameColumns(tblAmazonVC_Table,{{"ECR", "Item_No"}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Renamed Columns",{{"Item_No", Text.Trim, type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"Item_No", Text.Clean, type text}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Cleaned Text",{{"Item_No", Text.Upper, type text}}),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Uppercased Text", {"Item_No"}, "Attribute", "Value"),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Other Columns",{{"Attribute", "MonthStart"}, {"Value", "AmazonVCUnits"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns1",{{"MonthStart", type date}, {"AmazonVCUnits", type number}}),
+				    #"Calculated Start of Month" = Table.TransformColumns(#"Changed Type",{{"MonthStart", Date.StartOfMonth, type date}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Calculated Start of Month",{{"AmazonVCUnits", Int64.Type}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type1", "Source", each "Amazon Vendor Central"),
+				    #"Removed Errors" = Table.RemoveRowsWithErrors(#"Added Custom", {"MonthStart"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Removed Errors",{{"AmazonVCUnits", "Units"}}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Renamed Columns2",{{"Source", type text}})
+				in
+				    #"Changed Type2"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,304 @@
+table fact_MonthlyAdjustments
+	lineageTag: e348ffe5-4925-4cb0-b474-a505eee2deb1
+
+	column Title
+		dataType: string
+		lineageTag: 4379dd77-644a-4cc3-9bb0-1171c8b73e8c
+		summarizeBy: none
+		sourceColumn: Title
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company
+		dataType: string
+		lineageTag: 5d265d45-38df-4a11-b597-31281eb9860c
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemNo
+		dataType: string
+		lineageTag: b30dc97a-9847-40bb-99a4-baea975ef637
+		summarizeBy: none
+		sourceColumn: ItemNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fd8c3035-0f36-444f-96f3-2e3c4835d774
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ExclusionClass
+		dataType: string
+		lineageTag: 6657f2b7-e9e7-47cb-805e-a33921a64a9f
+		summarizeBy: none
+		sourceColumn: ExclusionClass
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsExcluded
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d044eee9-e056-44be-ae1e-f4b165566de9
+		summarizeBy: none
+		sourceColumn: IsExcluded
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnnualizedRunRateOverride
+		dataType: double
+		lineageTag: 6d06adf4-c6a8-4e80-b56e-dc6dbcd4e6c9
+		summarizeBy: sum
+		sourceColumn: AnnualizedRunRateOverride
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IsActive
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a7a0b318-f88e-4f33-8f9a-94a2bbc63af0
+		summarizeBy: none
+		sourceColumn: IsActive
+
+		annotation SummarizationSetBy = Automatic
+
+	column DecisionNote
+		dataType: string
+		lineageTag: c63b872f-90ab-4919-a2be-55d43645f32f
+		summarizeBy: none
+		sourceColumn: DecisionNote
+
+		annotation SummarizationSetBy = Automatic
+
+	column ModifiedByEmail
+		dataType: string
+		lineageTag: 04c02bd1-2bed-43f4-9248-4ef207b72175
+		summarizeBy: none
+		sourceColumn: ModifiedByEmail
+
+		annotation SummarizationSetBy = Automatic
+
+	column DecisionTimestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 89750782-fa02-4961-a266-dbc12128541d
+		summarizeBy: none
+		sourceColumn: DecisionTimestamp
+
+		variation Variation
+			isDefault
+			relationship: 197e3c4d-bbf3-4f43-a3ec-9dfd229aba77
+			defaultHierarchy: LocalDateTable_3ad9fc89-0711-4582-b5da-79529cb1b822.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Color Tag'
+		dataType: string
+		lineageTag: 5bf5b0d9-cbcb-464a-b7a7-669137d09c5c
+		summarizeBy: none
+		sourceColumn: Color Tag
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Compliance Asset Id'
+		dataType: string
+		lineageTag: 4736f8df-b74e-46c2-a52f-5ed3bf293b9b
+		summarizeBy: none
+		sourceColumn: Compliance Asset Id
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID
+		dataType: int64
+		formatString: 0
+		lineageTag: e0fe4894-c754-44eb-b8c1-01348c42977b
+		summarizeBy: count
+		sourceColumn: ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Content Type'
+		dataType: string
+		lineageTag: 260f62d8-4726-4c66-8dbf-780549cf99f2
+		summarizeBy: none
+		sourceColumn: Content Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Modified
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 741f278c-420a-44c3-8c09-7bc8f5908cb9
+		summarizeBy: none
+		sourceColumn: Modified
+
+		variation Variation
+			isDefault
+			relationship: 71438a45-fe4b-48ad-80f8-4450e4efa51b
+			defaultHierarchy: LocalDateTable_413d8a07-e12c-484f-b13f-9c2b5e02b446.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Created
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d0707ce7-6e33-4ec2-aac6-2de2018a0800
+		summarizeBy: none
+		sourceColumn: Created
+
+		variation Variation
+			isDefault
+			relationship: 650b74b9-5e32-4ef0-90b7-6b1b83827d06
+			defaultHierarchy: LocalDateTable_13b57d3e-3b66-457b-b060-69f82fe9bbcd.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Created By'
+		dataType: string
+		lineageTag: 563f7149-7a9e-4d62-a8f6-f7edc5258707
+		summarizeBy: none
+		sourceColumn: Created By
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Modified By'
+		dataType: string
+		lineageTag: 60b1e00f-2e7b-4ca1-b499-e0a99f1228f5
+		summarizeBy: none
+		sourceColumn: Modified By
+
+		annotation SummarizationSetBy = Automatic
+
+	column Version
+		dataType: string
+		lineageTag: 01c53291-aa3c-46ae-8a77-e8973521dcdc
+		summarizeBy: none
+		sourceColumn: Version
+
+		annotation SummarizationSetBy = Automatic
+
+	column Attachments
+		dataType: string
+		lineageTag: 6d0e5c55-5daa-4622-8364-2f0896ba8aa0
+		summarizeBy: none
+		sourceColumn: Attachments
+
+		annotation SummarizationSetBy = Automatic
+
+	column Edit
+		dataType: string
+		lineageTag: eec878e2-982d-4a87-8f3b-f4afd4b95a74
+		summarizeBy: none
+		sourceColumn: Edit
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		dataType: string
+		lineageTag: a28501cc-f2d0-48a5-86d5-f3f6c2e419e8
+		summarizeBy: none
+		sourceColumn: Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Item Child Count'
+		dataType: string
+		lineageTag: 81eec8d0-2a6e-4180-a5d6-930bfd642e7a
+		summarizeBy: none
+		sourceColumn: Item Child Count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Folder Child Count'
+		dataType: string
+		lineageTag: 8673fb87-8220-4439-b211-5171c857fc1d
+		summarizeBy: none
+		sourceColumn: Folder Child Count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Label setting'
+		dataType: string
+		lineageTag: 54a5a35c-94e6-40f7-ab3f-6d50a6d414e9
+		summarizeBy: none
+		sourceColumn: Label setting
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Retention label'
+		dataType: string
+		lineageTag: eac8deae-7508-454d-81ab-04d0c857551a
+		summarizeBy: none
+		sourceColumn: Retention label
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Retention label Applied'
+		dataType: string
+		lineageTag: 49b6ffca-a7c5-43a6-a0e3-273e23f6ee3d
+		summarizeBy: none
+		sourceColumn: Retention label Applied
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Label applied by'
+		dataType: string
+		lineageTag: ec140692-233b-4398-9918-d250cebcc19a
+		summarizeBy: none
+		sourceColumn: Label applied by
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Item is a Record'
+		dataType: string
+		lineageTag: 8732b981-42ad-4abc-8864-eed55ccb5d78
+		summarizeBy: none
+		sourceColumn: Item is a Record
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'App Created By'
+		dataType: string
+		lineageTag: 73155069-b2f0-4df3-b3db-7578adf1b82a
+		summarizeBy: none
+		sourceColumn: App Created By
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'App Modified By'
+		dataType: string
+		lineageTag: dfaf70cf-ca0f-431f-bbef-71f444a1c7a7
+		summarizeBy: none
+		sourceColumn: App Modified By
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_MonthlyAdjustments = m
+		mode: import
+		source =
+				let
+				    Source = SharePoint.Tables("https://crisandiego.sharepoint.com/sites/PowerBI", [Implementation="2.0", ViewMode="All"]),
+				    #"57553a27-17fc-4b4a-b99c-5e9c296e8f32" = Source{[Id="57553a27-17fc-4b4a-b99c-5e9c296e8f32"]}[Items],
+				    #"Filtered Rows" = Table.SelectRows(#"57553a27-17fc-4b4a-b99c-5e9c296e8f32", each [Company] = "ECR4kids"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"IsActive", type logical}}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Changed Type", each [IsActive] = true),
+				    #"Calculated Start of Month" = Table.TransformColumns(#"Filtered Rows1",{{"MonthStart", Date.StartOfMonth, type datetime}})
+				in
+				    #"Calculated Start of Month"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

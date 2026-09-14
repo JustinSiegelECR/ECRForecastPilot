@@ -1,0 +1,128 @@
+table dim_Item
+	lineageTag: b8f98378-494b-4dc3-ae7c-8caec3c4e53b
+
+	column Item_No
+		dataType: string
+		lineageTag: eafa1391-e4f6-4152-87e7-fbf7ceb204cf
+		summarizeBy: none
+		sourceColumn: Item_No
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: 34bce555-39d2-45c2-a077-5846102281ac
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 81d9ca85-adcc-4cc8-a324-d4c75dc26b52
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column BaseUOM
+		dataType: string
+		lineageTag: e40b9eff-e16d-4169-9646-00c6de9696b1
+		summarizeBy: none
+		sourceColumn: BaseUOM
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesCode
+		dataType: string
+		lineageTag: 1174af86-a509-4c80-be4f-604841d96d61
+		summarizeBy: none
+		sourceColumn: SalesCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesFamily
+		dataType: string
+		lineageTag: cb3172e8-4744-4b53-8d36-9b1655aa5d79
+		summarizeBy: none
+		sourceColumn: SalesFamily
+
+		annotation SummarizationSetBy = Automatic
+
+	column Replenishment_System
+		dataType: string
+		lineageTag: 322a6aaf-0d93-4226-99c2-4a81c6017d33
+		summarizeBy: none
+		sourceColumn: Replenishment_System
+
+		annotation SummarizationSetBy = Automatic
+
+	column PurchasingVendor
+		dataType: string
+		lineageTag: 343f4501-357a-4f67-ad2d-0762b62f9006
+		summarizeBy: none
+		sourceColumn: PurchasingVendor
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemDisplay
+		dataType: string
+		lineageTag: 72af4441-ab45-4400-bb6b-1027bec8b0ae
+		summarizeBy: none
+		sourceColumn: ItemDisplay
+
+		annotation SummarizationSetBy = Automatic
+
+	column RetailPrice
+		dataType: double
+		lineageTag: 9885fa5b-a4b7-4423-bd02-38b7b747b5f3
+		summarizeBy: sum
+		sourceColumn: RetailPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PriceLookupStatus
+		dataType: string
+		lineageTag: 2952b36e-be03-49f8-9aac-e704fc34ad88
+		summarizeBy: none
+		sourceColumn: PriceLookupStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_Item = m
+		mode: import
+		source =
+				let
+				    Source = stg_BC_Items,
+				    #"Renamed Columns" = Table.RenameColumns(Source,{{"No", "Item_No"}, {"Vendor_No", "PurchasingVendor"}, {"SalesFamily_SOD", "SalesFamily"}, {"Sales_Price_Code", "SalesCode"}, {"Item_Status_SOD", "Status"}, {"Base_Unit_of_Measure", "BaseUOM"}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Renamed Columns",{{"Item_No", Text.Trim, type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"Item_No", Text.Clean, type text}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Cleaned Text",{{"Item_No", Text.Upper, type text}}),
+				    #"Trimmed Text1" = Table.TransformColumns(#"Uppercased Text",{{"Replenishment_System", Text.Trim, type text}}),
+				    #"Cleaned Text1" = Table.TransformColumns(#"Trimmed Text1",{{"Replenishment_System", Text.Clean, type text}}),
+				    #"Uppercased Text1" = Table.TransformColumns(#"Cleaned Text1",{{"Replenishment_System", Text.Upper, type text}}),
+				    #"Trimmed Text2" = Table.TransformColumns(#"Uppercased Text1",{{"PurchasingVendor", Text.Trim, type text}}),
+				    #"Cleaned Text2" = Table.TransformColumns(#"Trimmed Text2",{{"PurchasingVendor", Text.Clean, type text}}),
+				    #"Uppercased Text2" = Table.TransformColumns(#"Cleaned Text2",{{"PurchasingVendor", Text.Upper, type text}}),
+				    #"Trimmed Text3" = Table.TransformColumns(#"Uppercased Text2",{{"SalesFamily", Text.Trim, type text}}),
+				    #"Cleaned Text3" = Table.TransformColumns(#"Trimmed Text3",{{"SalesFamily", Text.Clean, type text}}),
+				    #"Uppercased Text3" = Table.TransformColumns(#"Cleaned Text3",{{"SalesFamily", Text.Upper, type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Uppercased Text3", "ItemDisplay", each [Item_No] & " | " & [Description]),
+				    #"Merged Queries" = Table.NestedJoin(#"Added Custom", {"Item_No", "SalesCode"}, dim_RetailPrice, {"ItemNumber", "SalesCode"}, "dim_RetailPrice", JoinKind.LeftOuter),
+				    #"Expanded dim_RetailPrice" = Table.ExpandTableColumn(#"Merged Queries", "dim_RetailPrice", {"RetailPrice"}, {"RetailPrice"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded dim_RetailPrice",{{"RetailPrice", type number}}),
+				    #"Added Custom1" = Table.AddColumn(#"Changed Type", "PriceLookupStatus", each if [SalesCode] = null or Text.Trim([SalesCode]) = "" then
+				    "Blank Sales Code"
+				else if [RetailPrice] = null then
+				    "No Active Price"
+				else
+				    "OK")
+				in
+				    #"Added Custom1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
