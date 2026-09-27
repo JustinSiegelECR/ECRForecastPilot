@@ -7,15 +7,10 @@
     "z": 1000,
     "height": 90,
     "width": 280,
-    "tabOrder": 1000
+    "tabOrder": 0
   },
   "visual": {
     "visualType": "slicer",
-    "syncGroup": {
-      "groupName": "PurchasingVendorSync",
-      "fieldChanges": true,
-      "filterChanges": true
-    },
     "query": {
       "queryState": {
         "Values": {
@@ -258,6 +253,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "PurchasingVendorSync",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }

@@ -4,10 +4,10 @@
   "position": {
     "x": 16,
     "y": 897,
-    "z": 15000,
+    "z": 17000,
     "height": 104,
     "width": 300,
-    "tabOrder": 15000
+    "tabOrder": 16000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -286,23 +286,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "1af367440ea20a4510b3",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Selected Item Six Month Baseline"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

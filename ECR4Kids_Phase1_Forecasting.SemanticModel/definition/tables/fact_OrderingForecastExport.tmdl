@@ -1,40 +1,70 @@
 /// Materializes the ordering forecast at item-month grain for purchasing and export.
 table fact_OrderingForecastExport
+	lineageTag: 29de391e-8c91-4d7e-a74f-2f91c362de48
 
 	column ItemNo
-		dataType: string
+		lineageTag: d0a39178-805e-4bd1-a026-e46e9163614f
 		summarizeBy: none
-		sourceColumn: ItemNo
+		isNameInferred
+		sourceColumn: [ItemNo]
+
+		annotation SummarizationSetBy = Automatic
 
 	column ItemDisplay
-		dataType: string
+		lineageTag: c21c4c4f-eae7-4f26-b135-fb2a079772a5
 		summarizeBy: none
-		sourceColumn: ItemDisplay
+		isNameInferred
+		sourceColumn: [ItemDisplay]
 
-	column CurrentTier
-		dataType: string
-		summarizeBy: none
-		sourceColumn: CurrentTier
-
-	column TierSource
-		dataType: string
-		summarizeBy: none
-		sourceColumn: TierSource
+		annotation SummarizationSetBy = Automatic
 
 	column MonthStart
 		formatString: General Date
+		lineageTag: 31fc33a9-427c-4033-ac3d-e2a466e9b90f
 		summarizeBy: none
-		sourceColumn: MonthStart
+		isNameInferred
+		sourceColumn: [MonthStart]
+
+		variation Variation
+			isDefault
+			relationship: 51512e3d-b2c3-446a-8c0d-687936f33311
+			defaultHierarchy: LocalDateTable_5ab4b753-a2f9-411e-8c18-47b6dac22cff.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
 
 	column YearMonth
-		dataType: string
+		lineageTag: e1f11fbb-9f34-4cf5-bf41-e33a01477edc
 		summarizeBy: none
-		sourceColumn: YearMonth
+		isNameInferred
+		sourceColumn: [YearMonth]
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrentTier
+		lineageTag: 1cef58ea-ef2c-4f7a-9160-b208477bcc9b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [CurrentTier]
+
+		annotation SummarizationSetBy = Automatic
+
+	column TierSource
+		lineageTag: b87e562f-ba88-443c-924c-7d96c48b9a31
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [TierSource]
+
+		annotation SummarizationSetBy = Automatic
 
 	column OrderingForecastUnits
-		formatString: 0
+		lineageTag: 156f40a1-4778-4518-af6a-5d704631426c
 		summarizeBy: sum
-		sourceColumn: OrderingForecastUnits
+		isNameInferred
+		sourceColumn: [OrderingForecastUnits]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	partition fact_OrderingForecastExport = calculated
 		mode: import
@@ -61,21 +91,11 @@ table fact_OrderingForecastExport
 				        "YearMonth", dim_Date[YearMonth]
 				    )
 				VAR EligibleItems =
-				    FILTER(
-				        SELECTCOLUMNS(
-				            VALUES(dim_Item[Item_No]),
-				            "ItemNo", dim_Item[Item_No],
-				            "ItemDisplay",
-				                CALCULATE(SELECTEDVALUE(dim_Item[ItemDisplay]))
-				        ),
-				        VAR ItemNoToEvaluate = [ItemNo]
-				        RETURN
-				            NOT ISBLANK(
-				                CALCULATE(
-				                    [Ordering Annual Run Rate],
-				                    TREATAS({ ItemNoToEvaluate }, dim_Item[Item_No])
-				                )
-				            )
+				    SELECTCOLUMNS(
+				        VALUES(dim_Item[Item_No]),
+				        "ItemNo", dim_Item[Item_No],
+				        "ItemDisplay",
+				            CALCULATE(SELECTEDVALUE(dim_Item[ItemDisplay]))
 				    )
 				VAR ItemMonths =
 				    CROSSJOIN(EligibleItems, ForwardMonths)
@@ -106,5 +126,6 @@ table fact_OrderingForecastExport
 				                TREATAS({ MonthToEvaluate }, dim_Date[MonthStart])
 				            )
 				)
-				
+				 
 				```
+

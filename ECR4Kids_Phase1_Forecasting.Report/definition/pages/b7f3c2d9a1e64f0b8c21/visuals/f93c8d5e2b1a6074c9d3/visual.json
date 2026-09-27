@@ -4,18 +4,13 @@
   "position": {
     "x": 596,
     "y": 88,
-    "z": 1200,
+    "z": 3000,
     "height": 90,
     "width": 350,
-    "tabOrder": 1200
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "slicer",
-    "syncGroup": {
-      "groupName": "ItemSelectionSync",
-      "fieldChanges": true,
-      "filterChanges": true
-    },
     "query": {
       "queryState": {
         "Values": {
@@ -88,6 +83,54 @@
                 "Literal": {
                   "Value": "true"
                 }
+              }
+            },
+            "filter": {
+              "filter": {
+                "Version": 2,
+                "From": [
+                  {
+                    "Name": "d",
+                    "Entity": "dim_Item",
+                    "Type": 0
+                  }
+                ],
+                "Where": [
+                  {
+                    "Condition": {
+                      "In": {
+                        "Expressions": [
+                          {
+                            "Column": {
+                              "Expression": {
+                                "SourceRef": {
+                                  "Source": "d"
+                                }
+                              },
+                              "Property": "ItemDisplay"
+                            }
+                          }
+                        ],
+                        "Values": [
+                          [
+                            {
+                              "Literal": {
+                                "Value": "'ELR-0419 | 5-Compartment Storage Cabinet 24in H - Natural'"
+                              }
+                            }
+                          ],
+                          [
+                            {
+                              "Literal": {
+                                "Value": "'ELR-0419-GW | 5-Compartment Storage Cabinet 24in H - Grey Wash'"
+                              }
+                            }
+                          ]
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
@@ -258,6 +301,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "ItemSelectionSync",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }

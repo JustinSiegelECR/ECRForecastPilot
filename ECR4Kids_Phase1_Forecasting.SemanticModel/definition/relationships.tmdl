@@ -78,3 +78,8 @@ relationship 07ca1f57-e955-41bd-a59d-41a95db16edd
 	fromColumn: model_RefreshInfo.RefreshedAtUTC
 	toColumn: LocalDateTable_9513063a-aa67-4153-a231-fbbc190c3b32.Date
 
+relationship 51512e3d-b2c3-446a-8c0d-687936f33311
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_OrderingForecastExport.MonthStart
+	toColumn: LocalDateTable_5ab4b753-a2f9-411e-8c18-47b6dac22cff.Date
+

@@ -4,10 +4,10 @@
   "position": {
     "x": 648,
     "y": 897,
-    "z": 15002,
+    "z": 19000,
     "height": 104,
     "width": 300,
-    "tabOrder": 15002
+    "tabOrder": 18000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -286,23 +286,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "8db6ba2b152066e87bc4",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Selected Item Forward 12 Units"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

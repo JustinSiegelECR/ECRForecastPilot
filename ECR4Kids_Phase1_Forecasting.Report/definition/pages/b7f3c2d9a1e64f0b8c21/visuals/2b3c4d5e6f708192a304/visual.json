@@ -4,10 +4,10 @@
   "position": {
     "x": 16,
     "y": 510,
-    "z": 4000,
+    "z": 6000,
     "height": 250,
     "width": 614,
-    "tabOrder": 4000
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "lineChart",
@@ -29,24 +29,6 @@
               "queryRef": "dim_Date.YearMonth",
               "nativeQueryRef": "YearMonth",
               "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Eligible Annualized Units"
-                }
-              },
-              "queryRef": "_Measures.Eligible Annualized Units",
-              "nativeQueryRef": "Eligible Annualized Units"
             }
           ]
         },
@@ -126,6 +108,24 @@
               },
               "queryRef": "_Measures.Month Is Excluded",
               "nativeQueryRef": "Month Is Excluded"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Eligible Annualized Units"
+                }
+              },
+              "queryRef": "_Measures.Eligible Annualized Units",
+              "nativeQueryRef": "Eligible Annualized Units"
             }
           ]
         }

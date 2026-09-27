@@ -4,10 +4,10 @@
   "position": {
     "x": 650,
     "y": 510,
-    "z": 5000,
+    "z": 7000,
     "height": 250,
     "width": 614,
-    "tabOrder": 5000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "lineChart",
@@ -29,24 +29,6 @@
               "queryRef": "dim_Date.YearMonth",
               "nativeQueryRef": "YearMonth",
               "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Forward Month Forecast Units"
-                }
-              },
-              "queryRef": "_Measures.Forward Month Forecast Units",
-              "nativeQueryRef": "Forward Month Forecast Units"
             }
           ]
         },
@@ -140,6 +122,24 @@
               },
               "queryRef": "_Measures.Current Retail Price",
               "nativeQueryRef": "Current Retail Price"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Forward Month Forecast Units"
+                }
+              },
+              "queryRef": "_Measures.Forward Month Forecast Units",
+              "nativeQueryRef": "Forward Month Forecast Units"
             }
           ]
         }
