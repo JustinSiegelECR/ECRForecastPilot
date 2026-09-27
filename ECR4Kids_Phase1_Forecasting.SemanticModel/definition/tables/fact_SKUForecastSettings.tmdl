@@ -277,7 +277,7 @@ table fact_SKUForecastSettings
 				let
 				    Source = SharePoint.Tables("https://crisandiego.sharepoint.com/sites/PowerBI", [Implementation="2.0", ViewMode="All"]),
 				    #"a43a7be5-ed8c-4e2b-b7fc-d717336329cf" = Source{[Id="a43a7be5-ed8c-4e2b-b7fc-d717336329cf"]}[Items],
-				    #"Filtered Rows" = Table.SelectRows(#"a43a7be5-ed8c-4e2b-b7fc-d717336329cf", each [Company] = "ECR4kids"),
+				    #"Filtered Rows" = Table.SelectRows(#"a43a7be5-ed8c-4e2b-b7fc-d717336329cf", each [Company] = "ECR4Kids"),
 				    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each [IsActive] = true)
 				in
 				    #"Filtered Rows1"
@@ -285,4 +285,3 @@ table fact_SKUForecastSettings
 	annotation PBI_NavigationStepName = Navigation
 
 	annotation PBI_ResultType = Table
-

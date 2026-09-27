@@ -1,0 +1,110 @@
+/// Materializes the ordering forecast at item-month grain for purchasing and export.
+table fact_OrderingForecastExport
+
+	column ItemNo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ItemNo
+
+	column ItemDisplay
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ItemDisplay
+
+	column CurrentTier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CurrentTier
+
+	column TierSource
+		dataType: string
+		summarizeBy: none
+		sourceColumn: TierSource
+
+	column MonthStart
+		formatString: General Date
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+	column YearMonth
+		dataType: string
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+	column OrderingForecastUnits
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: OrderingForecastUnits
+
+	partition fact_OrderingForecastExport = calculated
+		mode: import
+		source = ```
+				
+				VAR EndActualMonth =
+				    DATE(
+				        YEAR([Last Complete Month]),
+				        MONTH([Last Complete Month]),
+				        1
+				    )
+				VAR ForwardMonths =
+				    SELECTCOLUMNS(
+				        FILTER(
+				            SUMMARIZE(
+				                dim_Date,
+				                dim_Date[MonthStart],
+				                dim_Date[YearMonth]
+				            ),
+				            dim_Date[MonthStart] >= EDATE(EndActualMonth, 1)
+				                && dim_Date[MonthStart] <= EDATE(EndActualMonth, 12)
+				        ),
+				        "MonthStart", dim_Date[MonthStart],
+				        "YearMonth", dim_Date[YearMonth]
+				    )
+				VAR EligibleItems =
+				    FILTER(
+				        SELECTCOLUMNS(
+				            VALUES(dim_Item[Item_No]),
+				            "ItemNo", dim_Item[Item_No],
+				            "ItemDisplay",
+				                CALCULATE(SELECTEDVALUE(dim_Item[ItemDisplay]))
+				        ),
+				        VAR ItemNoToEvaluate = [ItemNo]
+				        RETURN
+				            NOT ISBLANK(
+				                CALCULATE(
+				                    [Ordering Annual Run Rate],
+				                    TREATAS({ ItemNoToEvaluate }, dim_Item[Item_No])
+				                )
+				            )
+				    )
+				VAR ItemMonths =
+				    CROSSJOIN(EligibleItems, ForwardMonths)
+				RETURN
+				ADDCOLUMNS(
+				    ItemMonths,
+				    "CurrentTier",
+				        VAR ItemNoToEvaluate = [ItemNo]
+				        RETURN
+				            CALCULATE(
+				                [Current Tier],
+				                TREATAS({ ItemNoToEvaluate }, dim_Item[Item_No])
+				            ),
+				    "TierSource",
+				        VAR ItemNoToEvaluate = [ItemNo]
+				        RETURN
+				            CALCULATE(
+				                [Tier Source],
+				                TREATAS({ ItemNoToEvaluate }, dim_Item[Item_No])
+				            ),
+				    "OrderingForecastUnits",
+				        VAR ItemNoToEvaluate = [ItemNo]
+				        VAR MonthToEvaluate = [MonthStart]
+				        RETURN
+				            CALCULATE(
+				                [Ordering Forecast Units],
+				                TREATAS({ ItemNoToEvaluate }, dim_Item[Item_No]),
+				                TREATAS({ MonthToEvaluate }, dim_Date[MonthStart])
+				            )
+				)
+				
+				```

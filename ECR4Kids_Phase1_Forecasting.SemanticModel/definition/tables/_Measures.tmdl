@@ -286,6 +286,183 @@ table _Measures
 			)
 		lineageTag: 8efc0291-7f71-4a3d-959b-5deb38080e76
 
+	/// Returns the active SharePoint forecast tier for the current item.
+	measure 'Active Saved Tier' = ```
+
+			CALCULATE(
+			    SELECTEDVALUE(fact_SKUForecastSettings[ForecastTier]),
+			    KEEPFILTERS(fact_SKUForecastSettings[IsActive] = TRUE())
+			)
+
+			```
+
+	/// Uses an active saved tier when present; otherwise returns the calculated suggestion.
+	measure 'Current Tier' = COALESCE([Active Saved Tier], [Suggested Tier])
+
+	/// Identifies whether the current tier is an active saved decision or a calculated suggestion.
+	measure 'Tier Source' = IF(NOT ISBLANK([Active Saved Tier]), "User Override", "Calculated")
+
+	/// Returns the forecast-tier percentage for the preview-independent ordering tier.
+	measure 'Ordering Tier %' = ```
+
+			VAR TierName = [Current Tier]
+			RETURN
+			MAXX(
+			    FILTER(
+			        ALL(selector_ForecastTier),
+			        selector_ForecastTier[Tier] = TierName
+			    ),
+			    selector_ForecastTier[TierPct]
+			)
+
+			```
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Calculates monthly seasonality from the active saved profile without using its preview selector.
+	measure 'Ordering Seasonality %' = ```
+
+			VAR SavedProfile =
+			    CALCULATE(
+			        SELECTEDVALUE(fact_SKUForecastSettings[SeasonalityProfile]),
+			        KEEPFILTERS(fact_SKUForecastSettings[IsActive] = TRUE())
+			    )
+			VAR SelectedProfile = COALESCE(SavedProfile, "Industry Standard")
+			VAR SelectedMonthNumber = SELECTEDVALUE(dim_Date[MonthNumber])
+			RETURN
+			CALCULATE(
+			    MAX(dim_SeasonalityProfileMonth[SeasonalityPct]),
+			    FILTER(
+			        ALL(dim_SeasonalityProfileMonth),
+			        dim_SeasonalityProfileMonth[ProfileName] = SelectedProfile
+			            && dim_SeasonalityProfileMonth[MonthNumber] = SelectedMonthNumber
+			    )
+			)
+
+			```
+		formatString: 0.00%;-0.00%;0.00%
+
+	/// Uses an active custom annual rate when present; otherwise applies the ordering tier to the baseline.
+	measure 'Ordering Annual Run Rate' = ```
+
+			VAR ManualAnnualRate =
+			    CALCULATE(
+			        SELECTEDVALUE(fact_SKUForecastSettings[CustomAnnualRunRate]),
+			        KEEPFILTERS(fact_SKUForecastSettings[IsActive] = TRUE())
+			    )
+			RETURN
+			COALESCE(
+			    ManualAnnualRate,
+			    [Six Month Eligible Baseline] * (1 + [Ordering Tier %])
+			)
+
+			```
+		formatString: 0
+
+	/// Returns the preview-independent ordering forecast for each of the next twelve complete forecast months.
+	measure 'Ordering Forecast Units' = ```
+
+			VAR ForecastMonth = SELECTEDVALUE(dim_Date[MonthStart])
+			VAR EndActualMonth = DATE(YEAR([Last Complete Month]), MONTH([Last Complete Month]), 1)
+			VAR FirstForecastMonth = EDATE(EndActualMonth, 1)
+			VAR LastForecastMonth = EDATE(EndActualMonth, 12)
+			RETURN
+			IF(
+			    ForecastMonth >= FirstForecastMonth
+			        && ForecastMonth <= LastForecastMonth,
+			    ROUND([Ordering Annual Run Rate] * [Ordering Seasonality %], 0),
+			    BLANK()
+			)
+
+			```
+		formatString: 0
+
+	/// Returns export units only for items included in the current portfolio filter scope.
+	measure 'Ordering Forecast Export Units' = ```
+
+			VAR CurrentExportItem =
+			    SELECTEDVALUE(fact_OrderingForecastExport[ItemNo])
+			VAR ItemIsInPortfolioScope =
+			    CONTAINS(
+			        VALUES(dim_Item[Item_No]),
+			        dim_Item[Item_No],
+			        CurrentExportItem
+			    )
+			RETURN
+			    IF(
+			        ItemIsInPortfolioScope,
+			        SUM(fact_OrderingForecastExport[OrderingForecastUnits]),
+			        BLANK()
+			    )
+
+			```
+		formatString: 0
+
+	/// Applies the forecast-tier preview only when evaluating the selected item.
+	measure 'Scenario Tier' = ```
+
+			VAR CurrentItem = SELECTEDVALUE(dim_Item[Item_No])
+			VAR PreviewItem = [Item to Adjust]
+			VAR PreviewTier = [Preview Forecast Tier]
+			RETURN
+			IF(
+			    CurrentItem = PreviewItem && NOT ISBLANK(PreviewTier),
+			    PreviewTier,
+			    [Current Tier]
+			)
+
+			```
+
+	/// Returns the tier percentage for the selected scenario tier.
+	measure 'Scenario Tier %' = ```
+
+			VAR TierName = [Scenario Tier]
+			RETURN
+			MAXX(
+			    FILTER(
+			        ALL(selector_ForecastTier),
+			        selector_ForecastTier[Tier] = TierName
+			    ),
+			    selector_ForecastTier[TierPct]
+			)
+
+			```
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Preserves active custom annual-rate precedence while applying the scenario tier when no custom rate exists.
+	measure 'Scenario Annual Run Rate' = ```
+
+			VAR ManualAnnualRate =
+			    CALCULATE(
+			        SELECTEDVALUE(fact_SKUForecastSettings[CustomAnnualRunRate]),
+			        KEEPFILTERS(fact_SKUForecastSettings[IsActive] = TRUE())
+			    )
+			RETURN
+			COALESCE(
+			    ManualAnnualRate,
+			    [Six Month Eligible Baseline] * (1 + [Scenario Tier %])
+			)
+
+			```
+		formatString: 0
+
+	/// Returns the selected-item scenario forecast while preserving the current seasonality-preview behavior.
+	measure 'Scenario Forecast Units' = ```
+
+			VAR ForecastMonth = SELECTEDVALUE(dim_Date[MonthStart])
+			VAR EndActualMonth = DATE(YEAR([Last Complete Month]), MONTH([Last Complete Month]), 1)
+			VAR FirstForecastMonth = EDATE(EndActualMonth, 1)
+			VAR LastForecastMonth = EDATE(EndActualMonth, 12)
+			RETURN
+			IF(
+			    ForecastMonth >= FirstForecastMonth
+			        && ForecastMonth <= LastForecastMonth,
+			    ROUND([Scenario Annual Run Rate] * [Seasonality %], 0),
+			    BLANK()
+			)
+
+			```
+		formatString: 0
+
 	measure 'Saved Forecast Tier' = ```
 			
 			COALESCE(
@@ -587,4 +764,3 @@ table _Measures
 				    #"Changed Type"
 
 	annotation PBI_ResultType = Table
-

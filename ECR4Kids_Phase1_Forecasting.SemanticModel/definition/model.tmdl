@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["BC Production Company Data","stg_BC_SalesPrices","stg_BC_Items","stg_BC_ItemLedgerEntries","fact_BC_DemandMonthly","fact_AmazonVC_DemandMonthly","fact_DemandComponentsMonthly","dim_Item","dim_RetailPrice","qry_PriceExceptions","dim_SeasonalityProfileMonth","selector_SeasonalityProfile","fact_SKUForecastSettings","fact_MonthlyAdjustments","_Measures"]
+annotation PBI_QueryOrder = ["BC Production Company Data","stg_BC_SalesPrices","stg_BC_Items","stg_BC_ItemLedgerEntries","fact_BC_DemandMonthly","fact_AmazonVC_DemandMonthly","fact_DemandComponentsMonthly","dim_Item","dim_RetailPrice","qry_PriceExceptions","dim_SeasonalityProfileMonth","selector_SeasonalityProfile","fact_SKUForecastSettings","fact_MonthlyAdjustments","_Measures","fact_OrderingForecastExport"]
 
 annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
 
@@ -39,9 +39,9 @@ ref table selector_HistoricalMonth
 ref table LocalDateTable_99a6f825-a071-4380-9be3-603cb3bd8b42
 ref table selector_ItemAdjust
 ref table _Measures
+ref table fact_OrderingForecastExport
 ref table Table
 ref table model_RefreshInfo
 ref table LocalDateTable_9513063a-aa67-4153-a231-fbbc190c3b32
 
 ref cultureInfo en-US
-
