@@ -2,20 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "da082757e38dee70a6e4",
   "position": {
-    "x": 840.506329113924,
-    "y": 64.556962025316452,
+    "x": 840,
+    "y": 58,
     "z": 7000,
-    "height": 215.18987341772151,
-    "width": 279.746835443038,
+    "height": 75,
+    "width": 279,
     "tabOrder": 7000
   },
   "visual": {
     "visualType": "slicer",
-    "syncGroup": {
-      "groupName": "StatusSync",
-      "fieldChanges": true,
-      "filterChanges": true
-    },
     "query": {
       "queryState": {
         "Values": {
@@ -89,47 +84,6 @@
                   "Value": "true"
                 }
               }
-            },
-            "filter": {
-              "filter": {
-                "Version": 2,
-                "From": [
-                  {
-                    "Name": "d",
-                    "Entity": "dim_Item",
-                    "Type": 0
-                  }
-                ],
-                "Where": [
-                  {
-                    "Condition": {
-                      "In": {
-                        "Expressions": [
-                          {
-                            "Column": {
-                              "Expression": {
-                                "SourceRef": {
-                                  "Source": "d"
-                                }
-                              },
-                              "Property": "Status"
-                            }
-                          }
-                        ],
-                        "Values": [
-                          [
-                            {
-                              "Literal": {
-                                "Value": "'ACTIVE'"
-                              }
-                            }
-                          ]
-                        ]
-                      }
-                    }
-                  }
-                ]
-              }
             }
           }
         }
@@ -162,6 +116,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "StatusSync",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }

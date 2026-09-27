@@ -2,20 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "c5247f0733ea71a89e38",
   "position": {
-    "x": 1.2658227848101264,
-    "y": 58.22784810126582,
+    "x": 1,
+    "y": 58,
     "z": 0,
-    "height": 215.18987341772151,
-    "width": 279.746835443038,
+    "height": 75,
+    "width": 280,
     "tabOrder": 0
   },
   "visual": {
     "visualType": "slicer",
-    "syncGroup": {
-      "groupName": "PurchasingVendorSync",
-      "fieldChanges": true,
-      "filterChanges": true
-    },
     "query": {
       "queryState": {
         "Values": {
@@ -121,6 +116,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "PurchasingVendorSync",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }
