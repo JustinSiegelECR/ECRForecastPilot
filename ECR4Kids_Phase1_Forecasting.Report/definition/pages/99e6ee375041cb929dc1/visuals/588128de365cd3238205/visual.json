@@ -99,6 +99,23 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_OrderingForecastExport"
+                  }
+                },
+                "Property": "ItemDisplay"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
       }
     },
     "expansionStates": [
@@ -111,7 +128,6 @@
             "queryRefs": [
               "fact_OrderingForecastExport.ItemDisplay"
             ],
-            "isCollapsed": true,
             "identityKeys": [
               {
                 "Column": {
@@ -130,7 +146,6 @@
             "queryRefs": [
               "fact_OrderingForecastExport.CurrentTier"
             ],
-            "isCollapsed": true,
             "identityKeys": [
               {
                 "Column": {
@@ -153,64 +168,7 @@
             "isPinned": true
           }
         ],
-        "root": {
-          "children": [
-            {
-              "identityValues": [
-                {
-                  "Literal": {
-                    "Value": "'ELR-0419 | 5-Compartment Storage Cabinet 24in H - Natural'"
-                  }
-                }
-              ],
-              "isToggled": true,
-              "children": [
-                {
-                  "identityValues": [
-                    {
-                      "Literal": {
-                        "Value": "'Significant Growth'"
-                      }
-                    }
-                  ],
-                  "isToggled": true
-                },
-                {
-                  "identityValues": [
-                    {
-                      "Literal": {
-                        "Value": "'Significant Decline (-15%)'"
-                      }
-                    }
-                  ],
-                  "isToggled": true
-                }
-              ]
-            },
-            {
-              "identityValues": [
-                {
-                  "Literal": {
-                    "Value": "'ELR-0419-GW | 5-Compartment Storage Cabinet 24in H - Grey Wash'"
-                  }
-                }
-              ],
-              "isToggled": true,
-              "children": [
-                {
-                  "identityValues": [
-                    {
-                      "Literal": {
-                        "Value": "'Slight Decline'"
-                      }
-                    }
-                  ],
-                  "isToggled": true
-                }
-              ]
-            }
-          ]
-        }
+        "root": {}
       }
     ],
     "objects": {
@@ -660,7 +618,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "410.9999830979581D"
+                  "Value": "506.53057006837463D"
                 }
               }
             }
