@@ -3,9 +3,9 @@
   "name": "588128de365cd3238205",
   "position": {
     "x": 16,
-    "y": 695,
+    "y": 1035,
     "z": 11000,
-    "height": 190,
+    "height": 340,
     "width": 1248,
     "tabOrder": 10000
   },
@@ -633,10 +633,17 @@
       "title": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'mtx_Forward12Forecast'"
+                  "Value": "'Authoritative Ordering Forecast'"
                 }
               }
             },

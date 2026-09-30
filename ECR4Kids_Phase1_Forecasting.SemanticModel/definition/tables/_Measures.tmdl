@@ -777,6 +777,63 @@ table _Measures
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Display-only annualized units that retain excluded-month values without affecting eligible baseline or forecast calculations.
+	measure 'Annualized Display Units' =
+			COALESCE(
+			    [Saved Month Annualized Override],
+			    [Calculated Annualized Units]
+			)
+		formatString: 0
+		lineageTag: 12819600-bcb9-4b89-87b6-654464315a89
+
+	/// Returns 1 when the current item-month has a saved annualized override, including a zero-valued override; otherwise returns 0.
+	measure 'Month Has Annualized Override' =
+			IF(
+			    COUNT(fact_MonthlyAdjustments[AnnualizedRunRateOverride]) > 0,
+			    1,
+			    0
+			)
+		formatString: 0
+		lineageTag: debe887c-a459-4fcb-ab71-74c79c6d6e80
+
+	/// Returns the monthly Annualized display status, with Override taking precedence over Excluded.
+	measure 'Annualized Month Status' =
+			IF(
+			    [Month Has Annualized Override] = 1,
+			    "Override",
+			    IF(
+			        [Month Is Excluded],
+			        "Excluded",
+			        BLANK()
+			    )
+			)
+		formatString: General
+		lineageTag: 8f5fdf2f-73e1-4f5d-95c0-0094e6b03062
+
+	/// Returns the hex background color for the Annualized month status callout.
+	measure 'Annualized Month Background Color' =
+			SWITCH(
+			    [Annualized Month Status],
+			    "Override", "#FFF2CC",
+			    "Excluded", "#E7E9EC",
+			    BLANK()
+			)
+		formatString: General
+		isHidden
+		lineageTag: d6ffaa5b-20d0-4b30-99b0-8dd03ddfe565
+
+	/// Returns the hex font color for the Annualized month status callout.
+	measure 'Annualized Month Font Color' =
+			SWITCH(
+			    [Annualized Month Status],
+			    "Override", "#7F6000",
+			    "Excluded", "#595959",
+			    BLANK()
+			)
+		formatString: General
+		isHidden
+		lineageTag: 0ad551a0-0e5c-4a84-8ad1-0a329e1504e4
+
 	column 'Placeholder '
 		dataType: int64
 		isHidden

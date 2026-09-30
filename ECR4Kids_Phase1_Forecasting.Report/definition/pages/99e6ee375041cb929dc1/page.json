@@ -3,7 +3,7 @@
   "name": "99e6ee375041cb929dc1",
   "displayName": "Forecast Workspace",
   "displayOption": "ActualSize",
-  "height": 2002,
+  "height": 3053,
   "width": 1280,
   "objects": {
     "outspacePane": [
@@ -177,7 +177,7 @@
     {
       "source": "4db5b6e47725744b700b",
       "target": "ab601b1f0049067cc32a",
-      "type": "NoFilter"
+      "type": "DataFilter"
     },
     {
       "source": "4db5b6e47725744b700b",

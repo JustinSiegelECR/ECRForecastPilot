@@ -3,9 +3,9 @@
   "name": "9972b023659260a53a85",
   "position": {
     "x": 16,
-    "y": 897,
+    "y": 1387,
     "z": 11500,
-    "height": 190,
+    "height": 340,
     "width": 1248,
     "tabOrder": 10500
   },
@@ -540,10 +540,17 @@
       "title": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Scenario Preview, Not Saved'"
+                  "Value": "'Scenario Preview Forecast (Not Saved)'"
                 }
               }
             },

@@ -83,3 +83,7 @@ relationship 51512e3d-b2c3-446a-8c0d-687936f33311
 	fromColumn: fact_OrderingForecastExport.MonthStart
 	toColumn: LocalDateTable_5ab4b753-a2f9-411e-8c18-47b6dac22cff.Date
 
+relationship AuditTrail_ItemNo_dimItem_ItemNo
+	fromColumn: AuditTrail.'Item No'
+	toColumn: dim_Item.Item_No
+

@@ -291,7 +291,7 @@ table fact_MonthlyAdjustments
 				let
 				    Source = SharePoint.Tables("https://crisandiego.sharepoint.com/sites/PowerBI", [Implementation="2.0", ViewMode="All"]),
 				    #"57553a27-17fc-4b4a-b99c-5e9c296e8f32" = Source{[Id="57553a27-17fc-4b4a-b99c-5e9c296e8f32"]}[Items],
-				    #"Filtered Rows" = Table.SelectRows(#"57553a27-17fc-4b4a-b99c-5e9c296e8f32", each [Company] = "ECR4kids"),
+				    #"Filtered Rows" = Table.SelectRows(#"57553a27-17fc-4b4a-b99c-5e9c296e8f32", each [Company] = "ECR4Kids"),
 				    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"IsActive", type logical}}),
 				    #"Filtered Rows1" = Table.SelectRows(#"Changed Type", each [IsActive] = true),
 				    #"Calculated Start of Month" = Table.TransformColumns(#"Filtered Rows1",{{"MonthStart", Date.StartOfMonth, type datetime}})

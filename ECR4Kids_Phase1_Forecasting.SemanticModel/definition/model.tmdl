@@ -44,6 +44,7 @@ ref table model_RefreshInfo
 ref table LocalDateTable_9513063a-aa67-4153-a231-fbbc190c3b32
 ref table fact_OrderingForecastExport
 ref table LocalDateTable_5ab4b753-a2f9-411e-8c18-47b6dac22cff
+ref table AuditTrail
 
 ref cultureInfo en-US
 

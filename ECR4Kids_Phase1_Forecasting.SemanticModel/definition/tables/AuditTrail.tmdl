@@ -1,0 +1,84 @@
+/// Unified current-record audit feed for monthly adjustments and SKU forecast settings.
+table AuditTrail
+	lineageTag: 3e50682b-094f-4d41-bc3a-f6994eaea096
+
+	column Timestamp
+		isNameInferred
+		sourceColumn: [Timestamp]
+
+	column Source
+		isNameInferred
+		sourceColumn: [Source]
+
+	column 'Item No'
+		isNameInferred
+		sourceColumn: [Item No]
+
+	column 'Change Type'
+		isNameInferred
+		sourceColumn: [Change Type]
+
+	column 'Change Detail'
+		isNameInferred
+		sourceColumn: [Change Detail]
+
+	column 'Decision Note'
+		isNameInferred
+		sourceColumn: [Decision Note]
+
+	column 'Changed By'
+		isNameInferred
+		sourceColumn: [Changed By]
+
+	/// Technical deterministic key used for secondary audit sort order.
+	column AuditKey
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [AuditKey]
+
+	partition AuditTrail = calculated
+		mode: import
+		source =
+				VAR _MonthlyAdjustments =
+				    SELECTCOLUMNS(
+				        'fact_MonthlyAdjustments',
+				        "Timestamp", COALESCE('fact_MonthlyAdjustments'[DecisionTimestamp], 'fact_MonthlyAdjustments'[Modified], 'fact_MonthlyAdjustments'[Created]),
+				        "Source", "Monthly Adjustment",
+				        "Item No", 'fact_MonthlyAdjustments'[ItemNo],
+				        "Change Type", "Historical Adjustment",
+				        "Change Detail",
+				            VAR _ExclusionClass = TRIM('fact_MonthlyAdjustments'[ExclusionClass])
+				            VAR _RunRateOverride = 'fact_MonthlyAdjustments'[AnnualizedRunRateOverride]
+				            RETURN
+				                "Month: " & FORMAT('fact_MonthlyAdjustments'[MonthStart], "MMM yyyy") &
+				                " | Excluded: " & IF('fact_MonthlyAdjustments'[IsExcluded], "Yes", "No") &
+				                IF(_ExclusionClass <> "", " | Class: " & _ExclusionClass, "") &
+				                IF(NOT ISBLANK(_RunRateOverride), " | Override: " & FORMAT(_RunRateOverride, "#,##0.##"), ""),
+				        "Decision Note", 'fact_MonthlyAdjustments'[DecisionNote],
+				        "Changed By", COALESCE('fact_MonthlyAdjustments'[ModifiedByEmail], 'fact_MonthlyAdjustments'[Modified By]),
+				        "AuditKey", "MA-" & FORMAT('fact_MonthlyAdjustments'[ID], "0")
+				    )
+				VAR _SkuForecastSettings =
+				    SELECTCOLUMNS(
+				        'fact_SKUForecastSettings',
+				        "Timestamp", COALESCE('fact_SKUForecastSettings'[DecisionTimestamp], 'fact_SKUForecastSettings'[Modified], 'fact_SKUForecastSettings'[Created]),
+				        "Source", "SKU Forecast Setting",
+				        "Item No", 'fact_SKUForecastSettings'[ItemNo],
+				        "Change Type", "Forecast Setting",
+				        "Change Detail",
+				            VAR _ForecastTier = TRIM('fact_SKUForecastSettings'[ForecastTier])
+				            VAR _SeasonalityProfile = TRIM('fact_SKUForecastSettings'[SeasonalityProfile])
+				            VAR _RunRateOverride = 'fact_SKUForecastSettings'[CustomAnnualRunRate]
+				            RETURN
+				                IF(_ForecastTier <> "", "Forecast Tier: " & _ForecastTier, "") &
+				                IF(_SeasonalityProfile <> "", IF(_ForecastTier <> "", " | ", "") & "Seasonality: " & _SeasonalityProfile, "") &
+				                IF(NOT ISBLANK(_RunRateOverride), IF(_ForecastTier <> "" || _SeasonalityProfile <> "", " | ", "") & "Override: " & FORMAT(_RunRateOverride, "#,##0.##"), ""),
+				        "Decision Note", 'fact_SKUForecastSettings'[DecisionNote],
+				        "Changed By", COALESCE('fact_SKUForecastSettings'[ModifiedByEmail], 'fact_SKUForecastSettings'[Modified By]),
+				        "AuditKey", "SFS-" & FORMAT('fact_SKUForecastSettings'[ID], "0")
+				    )
+				RETURN
+				    UNION(_MonthlyAdjustments, _SkuForecastSettings)
+
