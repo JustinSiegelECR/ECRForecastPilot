@@ -66,6 +66,34 @@ table fact_OrderingForecastExport
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	column RetailPrice
+		dataType: double
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 8e11d8e6-41f0-4d3a-9c52-72b4a1f6d903
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [RetailPrice]
+
+		annotation SummarizationSetBy = Automatic
+
+	column SKUType
+		dataType: string
+		lineageTag: 4c7a2f91-0e63-4d8b-a5f4-91c3e6b7208d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [SKUType]
+
+		annotation SummarizationSetBy = Automatic
+
+	column RetailStrategy
+		dataType: string
+		lineageTag: 7f2c9a14-6e53-4b80-a1d7-93e5c4b8260f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [RetailStrategy]
+
+		annotation SummarizationSetBy = Automatic
+
 	partition fact_OrderingForecastExport = calculated
 		mode: import
 		source = ```
@@ -114,6 +142,27 @@ table fact_OrderingForecastExport
 				        RETURN
 				            CALCULATE(
 				                [Tier Source],
+				                TREATAS({ ItemNoToEvaluate }, dim_Item[Item_No])
+				            ),
+				    "RetailPrice",
+				        VAR ItemNoToEvaluate = [ItemNo]
+				        RETURN
+				            CALCULATE(
+				                [Current Retail Price],
+				                TREATAS({ ItemNoToEvaluate }, dim_Item[Item_No])
+				            ),
+				    "SKUType",
+				        VAR ItemNoToEvaluate = [ItemNo]
+				        RETURN
+				            CALCULATE(
+				                SELECTEDVALUE(dim_Item[Replenishment_System]),
+				                TREATAS({ ItemNoToEvaluate }, dim_Item[Item_No])
+				            ),
+				    "RetailStrategy",
+				        VAR ItemNoToEvaluate = [ItemNo]
+				        RETURN
+				            CALCULATE(
+				                SELECTEDVALUE(dim_Item[SalesCode]),
 				                TREATAS({ ItemNoToEvaluate }, dim_Item[Item_No])
 				            ),
 				    "OrderingForecastUnits",

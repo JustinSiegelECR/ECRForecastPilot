@@ -700,6 +700,47 @@ table _Measures
 		formatString: 0
 		lineageTag: f8c7cd66-a9c5-4d5a-94e1-ce61821b80bc
 
+	measure 'Authoritative Sales Dollars' =
+			VAR PortfolioItems =
+			    CALCULATETABLE(
+			        VALUES(dim_Item[Item_No]),
+			        REMOVEFILTERS(fact_OrderingForecastExport)
+			    )
+			VAR ItemsToEvaluate =
+			    INTERSECT(
+			        VALUES(fact_OrderingForecastExport[ItemNo]),
+			        PortfolioItems
+			    )
+			RETURN
+			SUMX(
+			    ItemsToEvaluate,
+			    VAR ItemNoToEvaluate = fact_OrderingForecastExport[ItemNo]
+			    VAR ItemUnits =
+			        CALCULATE(
+			            SUM(fact_OrderingForecastExport[OrderingForecastUnits]),
+			            TREATAS(
+			                { ItemNoToEvaluate },
+			                fact_OrderingForecastExport[ItemNo]
+			            )
+			        )
+			    VAR ItemPrice =
+			        CALCULATE(
+			            [Current Retail Price],
+			            TREATAS(
+			                { ItemNoToEvaluate },
+			                dim_Item[Item_No]
+			            )
+			        )
+			    RETURN
+			        IF(
+			            ISBLANK(ItemPrice),
+			            BLANK(),
+			            ItemUnits * ItemPrice
+			        )
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 2d9c6f18-7a41-4e85-b203-6d0f9a52c7be
+
 	/// Applies the forecast-tier preview only when evaluating the selected item.
 	measure 'Scenario Tier' = ```
 			
