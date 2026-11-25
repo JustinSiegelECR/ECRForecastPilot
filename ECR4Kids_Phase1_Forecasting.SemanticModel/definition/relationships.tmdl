@@ -52,6 +52,10 @@ relationship AutoDetected_ded42bbe-d621-4c12-9fe7-9bb218ecff3e
 	fromColumn: fact_BC_DemandMonthly.ItemNo
 	toColumn: dim_Item.Item_No
 
+relationship 3c6e9a1f-8b2d-4f7a-9c5e-1d3b6a8f4e27
+	fromColumn: fact_BC_InventoryByLocation.ItemNo
+	toColumn: dim_Item.Item_No
+
 relationship 6eb78722-1c05-daec-b3dc-426495e2bd14
 	fromColumn: fact_SKUForecastSettings.ItemNo
 	toColumn: dim_Item.Item_No

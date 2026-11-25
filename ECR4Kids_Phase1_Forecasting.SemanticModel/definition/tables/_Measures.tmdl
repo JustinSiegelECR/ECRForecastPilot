@@ -875,6 +875,39 @@ table _Measures
 		isHidden
 		lineageTag: 0ad551a0-0e5c-4a84-8ad1-0a329e1504e4
 
+	measure 'Current Inventory' = SUM(fact_BC_InventoryByLocation[CurrentInventory])
+		formatString: 0
+		lineageTag: 4c2f7a9e-1b6d-4e8f-9a3c-7d5b1f2e6a41
+
+	measure 'Inventory Item-Location Count' = COUNTROWS(fact_BC_InventoryByLocation)
+		formatString: 0
+		lineageTag: 6e1a3c5f-8b2d-4f7a-9c6e-2d5b7a1f3e52
+
+	measure 'Negative Inventory Quantity' =
+			CALCULATE(
+			    [Current Inventory],
+			    fact_BC_InventoryByLocation[CurrentInventory] < 0
+			)
+		formatString: 0
+		lineageTag: 7f3b1d6a-5e2c-4a8f-9c1d-6b4e2f7a8d63
+
+	measure 'Negative Inventory Item-Location Count' =
+			CALCULATE(
+			    COUNTROWS(fact_BC_InventoryByLocation),
+			    fact_BC_InventoryByLocation[CurrentInventory] < 0
+			)
+		formatString: 0
+		lineageTag: 8a4e2c7f-1d6b-4f9c-5e3a-7b2d6f1c9e74
+
+	measure 'Blank Location Inventory Quantity' =
+			CALCULATE(
+			    [Current Inventory],
+			    ISBLANK(fact_BC_InventoryByLocation[LocationCode])
+			        || fact_BC_InventoryByLocation[LocationCode] = ""
+			)
+		formatString: 0
+		lineageTag: 9b5d3f8a-2e7c-4f1d-6a4b-8c3e7d2f5a85
+
 	column 'Placeholder '
 		dataType: int64
 		isHidden

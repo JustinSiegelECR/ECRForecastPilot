@@ -1,0 +1,40 @@
+table fact_BC_InventoryByLocation
+	lineageTag: 5d3d4d7e-7a8a-4a2a-9c2c-8f8e6d3f0b31
+
+	column ItemNo
+		dataType: string
+		lineageTag: 2f3d9b2e-5d1b-4df4-9f4f-4f3d0c0d0a11
+		summarizeBy: none
+		sourceColumn: ItemNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column LocationCode
+		dataType: string
+		lineageTag: 7a2c6e8f-4c1b-4a85-9b2f-5e1d7c3a9b22
+		summarizeBy: none
+		sourceColumn: LocationCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrentInventory
+		dataType: double
+		lineageTag: 8b4e1f6c-3a2d-4c7e-9d5f-6a1b2c3d4e33
+		summarizeBy: sum
+		sourceColumn: CurrentInventory
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_BC_InventoryByLocation = m
+		mode: import
+		source =
+				let
+				    Source = stg_BC_InventoryLedgerEntries,
+				    #"Grouped Rows" = Table.Group(Source, {"ItemNo", "LocationCode"}, {{"CurrentInventory", each List.Sum([RemainingQuantity]), type number}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Grouped Rows",{{"ItemNo", type text}, {"LocationCode", type text}, {"CurrentInventory", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
