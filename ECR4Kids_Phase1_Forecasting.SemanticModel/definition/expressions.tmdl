@@ -61,6 +61,27 @@ expression stg_BC_ItemLedgerEntries =
 
 	annotation PBI_ResultType = Table
 
+expression stg_BC_InventoryLedgerEntries =
+		let
+		    Source = Dynamics365BusinessCentral.ApiContentsWithOptions(null, null, null, null),
+		    PRODUCTION = Source{[Name="PRODUCTION"]}[Data],
+		    ECR4Kids = PRODUCTION{[Name="ECR4Kids"]}[Data],
+		    Advanced = ECR4Kids{[Name="Advanced"]}[Data],
+		    #"microsoft/analytics/v1.0" = Advanced{[Name="microsoft/analytics/v1.0"]}[Data],
+		    itemLedgerEntries_table = #"microsoft/analytics/v1.0"{[Name="itemLedgerEntries",Signature="table"]}[Data],
+		    #"Selected Columns" = Table.SelectColumns(itemLedgerEntries_table,{"entryNo", "itemNo", "locationCode", "postingDate", "remainingQuantity"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Selected Columns",{{"entryNo", "EntryNo"}, {"itemNo", "ItemNo"}, {"locationCode", "LocationCode"}, {"postingDate", "PostingDate"}, {"remainingQuantity", "RemainingQuantity"}}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"EntryNo", Int64.Type}, {"ItemNo", type text}, {"LocationCode", type text}, {"PostingDate", type date}, {"RemainingQuantity", type number}}),
+		    #"Normalized ItemNo" = Table.TransformColumns(#"Changed Type",{{"ItemNo", each Text.Upper(Text.Clean(Text.Trim(_))), type text}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Normalized ItemNo", each [RemainingQuantity] <> 0)
+		in
+		    #"Filtered Rows"
+	lineageTag: 9b6b32d8-6d3a-4b51-9f7b-8c4f4b1f2e6a
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
 expression qry_PriceExceptions =
 		let
 		    Source = dim_RetailPrice,
