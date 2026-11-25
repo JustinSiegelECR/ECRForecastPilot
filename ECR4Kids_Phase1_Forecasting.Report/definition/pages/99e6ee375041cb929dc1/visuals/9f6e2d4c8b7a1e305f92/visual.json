@@ -338,6 +338,11 @@
         }
       ]
     },
+    "syncGroup": {
+      "groupName": "SKUTypeSync",
+      "fieldChanges": true,
+      "filterChanges": true
+    },
     "drillFilterOtherVisuals": true
   }
 }
