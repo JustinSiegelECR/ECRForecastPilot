@@ -43,7 +43,7 @@ table fact_BC_DemandMonthly
 				let
 				    Source = stg_BC_ItemLedgerEntries,
 				    #"Added Custom" = Table.AddColumn(Source, "ActualUnits", each -[InvoicedQuantity]),
-				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "MonthStart", each Date.StartOfMonth([Posting_Date])),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "MonthStart", each Date.StartOfMonth([PostingDate])),
 				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"MonthStart"}),
 				    #"Added Custom2" = Table.AddColumn(#"Removed Columns", "MonthStart", each Date.StartOfMonth([PostingDate])),
 				    #"Grouped Rows" = Table.Group(#"Added Custom2", {"ItemNo", "MonthStart"}, {{"BCUnits", each List.Sum([ActualUnits]), type number}}),

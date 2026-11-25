@@ -801,7 +801,7 @@
                 "Entity": "dim_Date"
               }
             },
-            "Property": "Is Trailing 12 Complete Months"
+            "Property": "Is Historical 12 Plus Current Month"
           }
         },
         "type": "Advanced",
@@ -826,7 +826,7 @@
                           "Source": "d"
                         }
                       },
-                      "Property": "Is Trailing 12 Complete Months"
+                      "Property": "Is Historical 12 Plus Current Month"
                     }
                   },
                   "Right": {

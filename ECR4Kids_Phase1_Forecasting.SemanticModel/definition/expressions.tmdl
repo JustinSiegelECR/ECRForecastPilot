@@ -52,7 +52,7 @@ expression stg_BC_ItemLedgerEntries =
 		    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each not Text.StartsWith([SourceNo], "206")),
 		    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows1",{{"EntryNo", Int64.Type}}),
 		    #"Filtered Rows2" = Table.SelectRows(#"Changed Type", each not Text.StartsWith([SourceNo], "206")),
-		    #"Filtered Rows3" = Table.SelectRows(#"Filtered Rows2", each Date.IsInPreviousNMonths([PostingDate], 24))
+		    #"Filtered Rows3" = Table.SelectRows(#"Filtered Rows2", each Date.IsInPreviousNMonths([PostingDate], 24) or Date.IsInCurrentMonth([PostingDate]))
 		in
 		    #"Filtered Rows3"
 	lineageTag: d13ef125-4409-4bf1-af87-ae967d36b905

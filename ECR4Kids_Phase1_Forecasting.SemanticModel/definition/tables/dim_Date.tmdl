@@ -91,6 +91,31 @@ table dim_Date
 
 		annotation SummarizationSetBy = Automatic
 
+	column 'Is Historical 12 Plus Current Month' =
+			VAR EndMonth =
+			    DATE(
+			        YEAR(EOMONTH(TODAY(), -1)),
+			        MONTH(EOMONTH(TODAY(), -1)),
+			        1
+			    )
+			VAR StartMonth = EDATE(EndMonth, -11)
+			VAR CurrentMonth = DATE(YEAR(TODAY()), MONTH(TODAY()), 1)
+			RETURN
+			IF(
+			    (
+			        dim_Date[MonthStart] >= StartMonth
+			            && dim_Date[MonthStart] <= EndMonth
+			    )
+			        || dim_Date[MonthStart] = CurrentMonth,
+			    1,
+			    0
+			)
+		formatString: 0
+		lineageTag: 6b9b1b8c-3a5d-4c72-9e41-6f7a2d8c5b10
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
 	column 'Is Forward 12 Months' =
 			
 			VAR MonthToTest = dim_Date[MonthStart]
