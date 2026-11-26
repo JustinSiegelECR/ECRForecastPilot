@@ -439,6 +439,18 @@ table _Measures
 		formatString: 0
 		lineageTag: 27361795-ff0e-4160-bf66-a6fc0981be45
 
+	measure 'Missing Retail Price Detail Flag' = ```
+
+			IF(
+			    ISBLANK(CALCULATE([Current Retail Price])),
+			    1,
+			    0
+			)
+
+			```
+		formatString: 0
+		lineageTag: 4e8a1c6d-2f7b-4a90-b5d3-6c1e9f2a7b84
+
 	measure 'Portfolio Forward 12 Retail Potential' = ```
 			
 			SUMX(
