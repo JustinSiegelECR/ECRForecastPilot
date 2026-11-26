@@ -56,6 +56,10 @@ relationship 3c6e9a1f-8b2d-4f7a-9c5e-1d3b6a8f4e27
 	fromColumn: fact_BC_InventoryByLocation.ItemNo
 	toColumn: dim_Item.Item_No
 
+relationship 4d7f2b9e-6a1c-4e83-b5d0-8f2c9a6e1b47
+	fromColumn: fact_BC_InventoryXWaterDetail.ItemNo
+	toColumn: dim_Item.Item_No
+
 relationship 6eb78722-1c05-daec-b3dc-426495e2bd14
 	fromColumn: fact_SKUForecastSettings.ItemNo
 	toColumn: dim_Item.Item_No

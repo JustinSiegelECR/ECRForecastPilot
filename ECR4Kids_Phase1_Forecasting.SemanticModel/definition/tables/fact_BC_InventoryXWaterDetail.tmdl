@@ -1,0 +1,57 @@
+table fact_BC_InventoryXWaterDetail
+	lineageTag: 6e4a8f2c-1b7d-4c93-a5e8-0f2d6b9c7a41
+
+	column EntryNo
+		dataType: int64
+		lineageTag: 7f5b2d9a-3c1e-4a86-b0d7-9e2f6c8b1a53
+		summarizeBy: none
+		sourceColumn: EntryNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemNo
+		dataType: string
+		lineageTag: 8a6c3e1b-4d2f-5b97-c1e8-0f3a7d9b2c64
+		summarizeBy: none
+		sourceColumn: ItemNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column LocationCode
+		dataType: string
+		lineageTag: 1d9f6b4a-7c2e-8e30-f4a1-3b6d0c5e2f97
+		summarizeBy: none
+		sourceColumn: LocationCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column PostingDate
+		dataType: dateTime
+		lineageTag: 9b7d4f2c-5e3a-6c18-d2f9-1a4b8e0c3d75
+		summarizeBy: none
+		sourceColumn: PostingDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column RemainingQuantity
+		dataType: double
+		lineageTag: 0c8e5a3d-6f4b-7d29-e3a0-2b5c9f1d4e86
+		summarizeBy: sum
+		sourceColumn: RemainingQuantity
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_BC_InventoryXWaterDetail = m
+		mode: import
+		source =
+				let
+				    Source = stg_BC_InventoryLedgerEntries,
+				    #"Filtered X-WATER Rows" = Table.SelectRows(Source, each [LocationCode] = "X-WATER"),
+				    #"Selected Columns" = Table.SelectColumns(#"Filtered X-WATER Rows",{"EntryNo", "ItemNo", "LocationCode", "PostingDate", "RemainingQuantity"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns",{{"EntryNo", Int64.Type}, {"ItemNo", type text}, {"LocationCode", type text}, {"PostingDate", type date}, {"RemainingQuantity", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

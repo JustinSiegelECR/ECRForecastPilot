@@ -9,12 +9,13 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["BC Production Company Data","stg_BC_SalesPrices","stg_BC_Items","stg_BC_ItemLedgerEntries","fact_BC_DemandMonthly","fact_BC_InventoryByLocation","fact_AmazonVC_DemandMonthly","fact_DemandComponentsMonthly","dim_Item","dim_RetailPrice","qry_PriceExceptions","dim_SeasonalityProfileMonth","selector_SeasonalityProfile","fact_SKUForecastSettings","fact_MonthlyAdjustments","_Measures"]
+annotation PBI_QueryOrder = ["BC Production Company Data","stg_BC_SalesPrices","stg_BC_Items","stg_BC_ItemLedgerEntries","fact_BC_DemandMonthly","fact_BC_InventoryByLocation","fact_BC_InventoryXWaterDetail","fact_AmazonVC_DemandMonthly","fact_DemandComponentsMonthly","dim_Item","dim_RetailPrice","qry_PriceExceptions","dim_SeasonalityProfileMonth","selector_SeasonalityProfile","fact_SKUForecastSettings","fact_MonthlyAdjustments","_Measures"]
 
 annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
 
 ref table fact_BC_DemandMonthly
 ref table fact_BC_InventoryByLocation
+ref table fact_BC_InventoryXWaterDetail
 ref table DateTableTemplate_d8209ab1-c33c-4f6d-b0a4-6dcb6a6ed81e
 ref table fact_AmazonVC_DemandMonthly
 ref table LocalDateTable_e81cfc77-97ee-4b12-ab54-24c747685171
