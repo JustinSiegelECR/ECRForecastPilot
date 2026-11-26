@@ -3,7 +3,7 @@
   "name": "99e6ee375041cb929dc1",
   "displayName": "Forecast Workspace",
   "displayOption": "ActualSize",
-  "height": 3405,
+  "height": 3767,
   "width": 1280,
   "objects": {
     "outspacePane": [
@@ -268,6 +268,31 @@
       "source": "fa67665a1c35db372a08",
       "target": "4f73a9b1e28d6c5a0f32",
       "type": "NoFilter"
+    },
+    {
+      "source": "c5247f0733ea71a89e38",
+      "target": "06182930415263748596",
+      "type": "DataFilter"
+    },
+    {
+      "source": "aae51b66c59443c4ee81",
+      "target": "06182930415263748596",
+      "type": "DataFilter"
+    },
+    {
+      "source": "16ca3fec541ce958aa15",
+      "target": "06182930415263748596",
+      "type": "DataFilter"
+    },
+    {
+      "source": "da082757e38dee70a6e4",
+      "target": "06182930415263748596",
+      "type": "DataFilter"
+    },
+    {
+      "source": "9f6e2d4c8b7a1e305f92",
+      "target": "06182930415263748596",
+      "type": "DataFilter"
     }
   ]
 }
