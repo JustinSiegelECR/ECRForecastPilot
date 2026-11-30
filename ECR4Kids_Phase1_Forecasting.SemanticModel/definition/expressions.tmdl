@@ -61,6 +61,118 @@ expression stg_BC_ItemLedgerEntries =
 
 	annotation PBI_ResultType = Table
 
+expression dim_BC_LocationScope =
+		Table.TransformColumnTypes(
+		    #table(
+		       {"LocationCode", "ScopeName", "IsApprovedDomestic"},
+		       {
+		           {"3PL-TFH", "Domestic Shipping", true},
+		           {"3PL-TLW", "Domestic Shipping", true},
+		           {"3PL-ALTO", "Domestic Shipping", true},
+		           {"SD 2 NEW", "Domestic Shipping", true},
+		           {"FBA-ECR", "Domestic Shipping", true},
+		           {"3PL-WFO", "Domestic Shipping", true},
+		           {"3PL-WVCV", "Domestic Shipping", true}
+		       }
+		    ),
+		    {
+		       {"LocationCode", type text},
+		       {"ScopeName", type text},
+		       {"IsApprovedDomestic", type logical}
+		    }
+		)
+	lineageTag: 5f7c1d9e-6a42-4b8f-91d3-0e5c7a2b4d68
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_BC_ItemLedgerEntries_StockHistory =
+		let
+		    Source = Dynamics365BusinessCentral.ApiContentsWithOptions(null, null, null, null),
+		    PRODUCTION = Source{[Name="PRODUCTION"]}[Data],
+		    ECR4Kids = PRODUCTION{[Name="ECR4Kids"]}[Data],
+		    Advanced = ECR4Kids{[Name="Advanced"]}[Data],
+		    #"microsoft/analytics/v1.0" = Advanced{[Name="microsoft/analytics/v1.0"]}[Data],
+		    itemLedgerEntries_table = #"microsoft/analytics/v1.0"{[Name="itemLedgerEntries",Signature="table"]}[Data],
+		    ApprovedLocations = List.Buffer(dim_BC_LocationScope[LocationCode]),
+		    CurrentDate = Date.From(DateTime.LocalNow()),
+		    LatestCompletedSunday =
+		       Date.AddDays(
+		           CurrentDate,
+		           -(Date.DayOfWeek(CurrentDate, Day.Monday) + 1)
+		       ),
+		    EarliestRequiredSunday =
+		       Date.AddDays(LatestCompletedSunday, -7 * 51),
+		    #"Selected Columns" =
+		       Table.SelectColumns(
+		           itemLedgerEntries_table,
+		           {
+		               "entryNo",
+		               "itemNo",
+		               "locationCode",
+		               "postingDate",
+		               "quantity",
+		               "entryType",
+		               "documentType",
+		               "documentNo"
+		           }
+		       ),
+		    #"Renamed Columns" =
+		       Table.RenameColumns(
+		           #"Selected Columns",
+		           {
+		               {"entryNo", "EntryNo"},
+		               {"itemNo", "ItemNo"},
+		               {"locationCode", "LocationCode"},
+		               {"postingDate", "PostingDate"},
+		               {"quantity", "Quantity"},
+		               {"entryType", "EntryType"},
+		               {"documentType", "DocumentType"},
+		               {"documentNo", "DocumentNo"}
+		           }
+		       ),
+		    #"Changed Type" =
+		       Table.TransformColumnTypes(
+		           #"Renamed Columns",
+		           {
+		               {"EntryNo", Int64.Type},
+		               {"ItemNo", type text},
+		               {"LocationCode", type text},
+		               {"PostingDate", type date},
+		               {"Quantity", type number},
+		               {"EntryType", type text},
+		               {"DocumentType", type text},
+		               {"DocumentNo", type text}
+		           }
+		       ),
+		    #"Filtered Rows" =
+		       Table.SelectRows(
+		           #"Changed Type",
+		           each
+		               List.Contains(ApprovedLocations, [LocationCode])
+		                   and [PostingDate] > EarliestRequiredSunday
+		                   and [PostingDate] <= CurrentDate
+		       ),
+		    #"Normalized ItemNo" =
+		       Table.TransformColumns(
+		           #"Filtered Rows",
+		           {
+		               {
+		                   "ItemNo",
+		                   each Text.Upper(Text.Clean(Text.Trim(_))),
+		                   type text
+		               }
+		           }
+		       )
+		in
+		    #"Normalized ItemNo"
+	lineageTag: 8c2e6a41-5d97-4b0f-a3c8-1e7d9f2b6a54
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
 expression stg_BC_InventoryLedgerEntries =
 		let
 		    Source = Dynamics365BusinessCentral.ApiContentsWithOptions(null, null, null, null),
