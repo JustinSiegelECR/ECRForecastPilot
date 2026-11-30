@@ -162,7 +162,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             },
@@ -225,7 +225,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             },
@@ -308,7 +308,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             },
@@ -337,7 +337,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#8A9BAD'"
+                      "Value": "'#6FB1C8'"
                     }
                   }
                 }
@@ -371,7 +371,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#8A9BAD'"
+                      "Value": "'#6FB1C8'"
                     }
                   }
                 }
@@ -419,7 +419,7 @@
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'"
+                  "Value": "'Poppins'"
                 }
               }
             },
