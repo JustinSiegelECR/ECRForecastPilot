@@ -95,7 +95,6 @@ expression stg_BC_ItemLedgerEntries_StockHistory =
 		    Advanced = ECR4Kids{[Name="Advanced"]}[Data],
 		    #"microsoft/analytics/v1.0" = Advanced{[Name="microsoft/analytics/v1.0"]}[Data],
 		    itemLedgerEntries_table = #"microsoft/analytics/v1.0"{[Name="itemLedgerEntries",Signature="table"]}[Data],
-		    ApprovedLocations = List.Buffer(dim_BC_LocationScope[LocationCode]),
 		    CurrentDate = Date.From(DateTime.LocalNow()),
 		    LatestCompletedSunday =
 		       Date.AddDays(
@@ -104,9 +103,27 @@ expression stg_BC_ItemLedgerEntries_StockHistory =
 		       ),
 		    EarliestRequiredSunday =
 		       Date.AddDays(LatestCompletedSunday, -7 * 51),
+		    #"Filtered PostingDate" =
+		       Table.SelectRows(
+		           itemLedgerEntries_table,
+		           each [postingDate] > EarliestRequiredSunday
+		               and [postingDate] <= CurrentDate
+		       ),
+		    // Explicit domestic-location predicate retained for Business Central source pushdown.
+		    #"Filtered LocationCode" =
+		       Table.SelectRows(
+		           #"Filtered PostingDate",
+		           each [locationCode] = "3PL-TFH"
+		               or [locationCode] = "3PL-TLW"
+		               or [locationCode] = "3PL-ALTO"
+		               or [locationCode] = "SD 2 NEW"
+		               or [locationCode] = "FBA-ECR"
+		               or [locationCode] = "3PL-WFO"
+		               or [locationCode] = "3PL-WVCV"
+		       ),
 		    #"Selected Columns" =
 		       Table.SelectColumns(
-		           itemLedgerEntries_table,
+		           #"Filtered LocationCode",
 		           {
 		               "entryNo",
 		               "itemNo",
@@ -146,17 +163,9 @@ expression stg_BC_ItemLedgerEntries_StockHistory =
 		               {"DocumentNo", type text}
 		           }
 		       ),
-		    #"Filtered Rows" =
-		       Table.SelectRows(
-		           #"Changed Type",
-		           each
-		               List.Contains(ApprovedLocations, [LocationCode])
-		                   and [PostingDate] > EarliestRequiredSunday
-		                   and [PostingDate] <= CurrentDate
-		       ),
 		    #"Normalized ItemNo" =
 		       Table.TransformColumns(
-		           #"Filtered Rows",
+		           #"Changed Type",
 		           {
 		               {
 		                   "ItemNo",
