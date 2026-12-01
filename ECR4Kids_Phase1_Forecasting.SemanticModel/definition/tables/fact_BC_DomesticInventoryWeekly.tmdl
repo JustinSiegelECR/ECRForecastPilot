@@ -163,6 +163,8 @@ table fact_BC_DomesticInventoryWeekly
 				                                }
 				                            )
 				                        ),
+				                SnapshotCount = List.Count(SnapshotDateList),
+				                MovementCount = List.Count(MovementRecords),
 				                States = List.Generate(
 				                    () => [
 				                        SnapshotIndex = 0,
@@ -172,55 +174,98 @@ table fact_BC_DomesticInventoryWeekly
 				                    ],
 				                    each
 				                        [SnapshotIndex]
-				                            < List.Count(SnapshotDateList),
+				                            < SnapshotCount
+				                            or [Row] <> null,
 				                    each
 				                        let
 				                            SnapshotIndex = [SnapshotIndex],
 				                            MovementIndex = [MovementIndex],
-				                            ReverseMovement = [ReverseMovement],
-				                            HasMovement =
-				                                MovementIndex
-				                                    < List.Count(MovementRecords),
-				                            MovementIsAfterSnapshot =
-				                                HasMovement
-				                                    and MovementRecords{MovementIndex}[
-				                                        MovementWeekEnding
-				                                    ]
-				                                        > SnapshotDateList{SnapshotIndex}
+				                            ReverseMovement = [ReverseMovement]
 				                        in
-				                            if MovementIsAfterSnapshot then
-				                                [
-				                                    SnapshotIndex = SnapshotIndex,
-				                                    MovementIndex = MovementIndex + 1,
-				                                    ReverseMovement =
-				                                        ReverseMovement
-				                                            + MovementRecords{
-				                                                MovementIndex
-				                                            }[MovementQuantity],
-				                                    Row = null
-				                                ]
+				                                if SnapshotIndex >= SnapshotCount then
+				                                    [
+				                                        SnapshotIndex = SnapshotCount,
+				                                        MovementIndex = MovementIndex,
+				                                        ReverseMovement = ReverseMovement,
+				                                        Row = null
+				                                    ]
 				                            else
-				                                [
-				                                    SnapshotIndex = SnapshotIndex + 1,
-				                                    MovementIndex = MovementIndex,
-				                                    ReverseMovement = ReverseMovement,
-				                                    Row = [
-				                                        ItemNo = CurrentItem,
-				                                        WeekEndingDate =
+				                                    let
+				                                        SnapshotDate =
 				                                            SnapshotDateList{
 				                                                SnapshotIndex
 				                                            },
-				                                        SnapshotMonthStart =
-				                                            Date.StartOfMonth(
-				                                                SnapshotDateList{
-				                                                    SnapshotIndex
-				                                                }
-				                                            ),
-				                                        DomesticInventory =
-				                                            CurrentInventory
-				                                                - ReverseMovement
-				                                    ]
-				                                ],
+				                                        HasMovement =
+				                                            MovementIndex
+				                                                < MovementCount
+				                                    in
+				                                        if HasMovement then
+				                                            let
+				                                                Movement =
+				                                                    MovementRecords{
+				                                                        MovementIndex
+				                                                    }
+				                                            in
+				                                                if Movement[
+				                                                    MovementWeekEnding
+				                                                ]
+				                                                    > SnapshotDate then
+				                                                    [
+				                                                        SnapshotIndex =
+				                                                            SnapshotIndex,
+				                                                        MovementIndex =
+				                                                            MovementIndex
+				                                                                + 1,
+				                                                        ReverseMovement =
+				                                                            ReverseMovement
+				                                                                + Movement[
+				                                                                    MovementQuantity
+				                                                                ],
+				                                                        Row = null
+				                                                    ]
+				                                                else
+				                                                    [
+				                                                        SnapshotIndex =
+				                                                            SnapshotIndex
+				                                                                + 1,
+				                                                        MovementIndex =
+				                                                            MovementIndex,
+				                                                        ReverseMovement =
+				                                                            ReverseMovement,
+				                                                        Row = [
+				                                                            ItemNo = CurrentItem,
+				                                                            WeekEndingDate =
+				                                                                SnapshotDate,
+				                                                            SnapshotMonthStart =
+				                                                                Date.StartOfMonth(
+				                                                                    SnapshotDate
+				                                                                ),
+				                                                            DomesticInventory =
+				                                                                CurrentInventory
+				                                                                    - ReverseMovement
+				                                                        ]
+				                                                    ]
+				                                        else
+				                                            [
+				                                                SnapshotIndex =
+				                                                    SnapshotIndex + 1,
+				                                                MovementIndex =
+				                                                    MovementIndex,
+				                                                ReverseMovement =
+				                                                    ReverseMovement,
+				                                                Row = [
+				                                                    ItemNo = CurrentItem,
+				                                                    WeekEndingDate =
+				                                                        SnapshotDate,
+				                                                    SnapshotMonthStart =
+				                                                        Date.StartOfMonth(
+				                                                            SnapshotDate
+				                                                        ),
+				                                                    DomesticInventory =
+				                                                        CurrentInventory
+				                                                            - ReverseMovement
+				                                                ]
+				                                            ],
 				                    each [Row]
 				                )
 				            in
