@@ -1,0 +1,252 @@
+table fact_BC_DomesticInventoryWeekly
+	lineageTag: 8b0c3d1f-9e7a-4bf6-c2d4-4a9b1e6f0d85
+
+	column ItemNo
+		dataType: string
+		lineageTag: 9c1d4e2a-0f8b-4ca7-d3e5-5b0a2f7c1e96
+		summarizeBy: none
+		sourceColumn: ItemNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekEndingDate
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0d2e5f3b-1a9c-4db8-e4f6-6c1b3a8d2f07
+		summarizeBy: none
+		sourceColumn: WeekEndingDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SnapshotMonthStart
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1e3f6a4c-2b0d-4ec9-f5a7-7d2c4b9e3a18
+		summarizeBy: none
+		sourceColumn: SnapshotMonthStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DomesticInventory
+		dataType: double
+		lineageTag: 2f4a7b5d-3c1e-4fd0-a6b8-8e3d5c0f4b29
+		summarizeBy: sum
+		sourceColumn: DomesticInventory
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_BC_DomesticInventoryWeekly = m
+		mode: import
+		source =
+				let
+				    ApprovedLocations = List.Buffer(dim_BC_LocationScope[LocationCode]),
+				    CurrentSource = stg_BC_InventoryLedgerEntries,
+				    CurrentDomesticRows = Table.SelectRows(
+				        CurrentSource,
+				        each List.Contains(ApprovedLocations, [LocationCode])
+				    ),
+				    BufferedCurrentAnchor = Table.Buffer(
+				        Table.Group(
+				            CurrentDomesticRows,
+				            {"ItemNo"},
+				            {
+				                {
+				                    "CurrentDomesticInventory",
+				                    each List.Sum([RemainingQuantity]),
+				                    type number
+				                }
+				            }
+				        )
+				    ),
+				    HistoricalSource = stg_BC_ItemLedgerEntries_StockHistory,
+				    MovementWithWeek = Table.AddColumn(
+				        HistoricalSource,
+				        "MovementWeekEnding",
+				        each Date.AddDays(
+				            [PostingDate],
+				            6 - Date.DayOfWeek([PostingDate], Day.Monday)
+				        ),
+				        type date
+				    ),
+				    BufferedMovementAggregate = Table.Buffer(
+				        Table.Group(
+				            MovementWithWeek,
+				            {"ItemNo", "MovementWeekEnding"},
+				            {
+				                {
+				                    "MovementQuantity",
+				                    each List.Sum([Quantity]),
+				                    type number
+				                }
+				            }
+				        )
+				    ),
+				    BufferedRelevantItems = Table.Buffer(
+				        Table.Distinct(
+				            Table.Combine(
+				                {
+				                    Table.SelectColumns(
+				                        BufferedCurrentAnchor,
+				                        {"ItemNo"}
+				                    ),
+				                    Table.SelectColumns(
+				                        BufferedMovementAggregate,
+				                        {"ItemNo"}
+				                    )
+				                }
+				            )
+				        )
+				    ),
+				    WithCurrentAnchor = Table.NestedJoin(
+				        BufferedRelevantItems,
+				        {"ItemNo"},
+				        BufferedCurrentAnchor,
+				        {"ItemNo"},
+				        "CurrentRows",
+				        JoinKind.LeftOuter
+				    ),
+				    WithCurrentAnchorValue = Table.ExpandTableColumn(
+				        WithCurrentAnchor,
+				        "CurrentRows",
+				        {"CurrentDomesticInventory"},
+				        {"CurrentDomesticInventory"}
+				    ),
+				    WithMovementRows = Table.NestedJoin(
+				        WithCurrentAnchorValue,
+				        {"ItemNo"},
+				        BufferedMovementAggregate,
+				        {"ItemNo"},
+				        "MovementRows",
+				        JoinKind.LeftOuter
+				    ),
+				    CurrentDate = Date.From(DateTime.LocalNow()),
+				    LatestCompletedSunday = Date.AddDays(
+				        CurrentDate,
+				        -(Date.DayOfWeek(CurrentDate, Day.Monday) + 1)
+				    ),
+				    SnapshotDateList = List.Transform(
+				        {0..51},
+				        each Date.AddDays(LatestCompletedSunday, -7 * _)
+				    ),
+				    PerItemRecords = List.Transform(
+				        Table.ToRecords(WithMovementRows),
+				        each
+				            let
+				                CurrentItem = [ItemNo],
+				                CurrentInventory =
+				                    if [CurrentDomesticInventory] = null then
+				                        0
+				                    else
+				                        [CurrentDomesticInventory],
+				                MovementRecords =
+				                    if Table.IsEmpty([MovementRows]) then
+				                        {}
+				                    else
+				                        Table.ToRecords(
+				                            Table.Sort(
+				                                Table.SelectColumns(
+				                                    [MovementRows],
+				                                    {
+				                                        "MovementWeekEnding",
+				                                        "MovementQuantity"
+				                                    }
+				                                ),
+				                                {
+				                                    {
+				                                        "MovementWeekEnding",
+				                                        Order.Descending
+				                                    }
+				                                }
+				                            )
+				                        ),
+				                States = List.Generate(
+				                    () => [
+				                        SnapshotIndex = 0,
+				                        MovementIndex = 0,
+				                        ReverseMovement = 0,
+				                        Row = null
+				                    ],
+				                    each
+				                        [SnapshotIndex]
+				                            < List.Count(SnapshotDateList),
+				                    each
+				                        let
+				                            SnapshotIndex = [SnapshotIndex],
+				                            MovementIndex = [MovementIndex],
+				                            ReverseMovement = [ReverseMovement],
+				                            HasMovement =
+				                                MovementIndex
+				                                    < List.Count(MovementRecords),
+				                            MovementIsAfterSnapshot =
+				                                HasMovement
+				                                    and MovementRecords{MovementIndex}[
+				                                        MovementWeekEnding
+				                                    ]
+				                                        > SnapshotDateList{SnapshotIndex}
+				                        in
+				                            if MovementIsAfterSnapshot then
+				                                [
+				                                    SnapshotIndex = SnapshotIndex,
+				                                    MovementIndex = MovementIndex + 1,
+				                                    ReverseMovement =
+				                                        ReverseMovement
+				                                            + MovementRecords{
+				                                                MovementIndex
+				                                            }[MovementQuantity],
+				                                    Row = null
+				                                ]
+				                            else
+				                                [
+				                                    SnapshotIndex = SnapshotIndex + 1,
+				                                    MovementIndex = MovementIndex,
+				                                    ReverseMovement = ReverseMovement,
+				                                    Row = [
+				                                        ItemNo = CurrentItem,
+				                                        WeekEndingDate =
+				                                            SnapshotDateList{
+				                                                SnapshotIndex
+				                                            },
+				                                        SnapshotMonthStart =
+				                                            Date.StartOfMonth(
+				                                                SnapshotDateList{
+				                                                    SnapshotIndex
+				                                                }
+				                                            ),
+				                                        DomesticInventory =
+				                                            CurrentInventory
+				                                                - ReverseMovement
+				                                    ]
+				                                ],
+				                    each [Row]
+				                )
+				            in
+				                List.Select(States, each _ <> null)
+				    ),
+				    FlatRecords = List.Combine(PerItemRecords),
+				    Typed = Table.TransformColumnTypes(
+				        Table.FromRecords(
+				            FlatRecords,
+				            type table [
+				                ItemNo = text,
+				                WeekEndingDate = date,
+				                SnapshotMonthStart = date,
+				                DomesticInventory = number
+				            ]
+				        ),
+				        {
+				            {"ItemNo", type text},
+				            {"WeekEndingDate", type date},
+				            {"SnapshotMonthStart", type date},
+				            {"DomesticInventory", type number}
+				        }
+				    )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

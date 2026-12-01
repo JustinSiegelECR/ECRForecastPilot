@@ -136,6 +136,67 @@ table dim_Date
 
 		annotation SummarizationSetBy = Automatic
 
+	column WeekStartDate =
+			dim_Date[Date] - WEEKDAY(dim_Date[Date], 2) + 1
+		formatString: Long Date
+		lineageTag: 3c9f8d7a-4b2e-46f1-a5d8-7e1c2b9f4a60
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column WeekEndingDate =
+			dim_Date[Date] + 7 - WEEKDAY(dim_Date[Date], 2)
+		formatString: Long Date
+		lineageTag: 4d8e9c6b-5a3f-47b2-96e1-8c2d7f0a5b31
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column IsCompletedWeek =
+			VAR LatestCompletedSunday =
+			    TODAY() - WEEKDAY(TODAY(), 2)
+			RETURN
+			IF(dim_Date[WeekEndingDate] <= LatestCompletedSunday, 1, 0)
+		formatString: 0
+		lineageTag: 5e7f0a8c-6b4d-48c3-a2f9-1d6e8b3c7a52
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsPrior52CompletedWeek =
+			VAR LatestCompletedSunday =
+			    TODAY() - WEEKDAY(TODAY(), 2)
+			VAR EarliestPriorSunday =
+			    LatestCompletedSunday - 7 * 51
+			RETURN
+			IF(
+			    dim_Date[WeekEndingDate] >= EarliestPriorSunday
+			        && dim_Date[WeekEndingDate] <= LatestCompletedSunday,
+			    1,
+			    0
+			)
+		formatString: 0
+		lineageTag: 6f8a1b9d-7c5e-49d4-b3a0-2e7f9c4b8d63
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekSort =
+			DATEDIFF(
+			    DATE(1900, 1, 7),
+			    dim_Date[WeekEndingDate],
+			    DAY
+			) / 7
+		formatString: 0
+		lineageTag: 7a9b2c0e-8d6f-4ae5-b1c3-3f8a0d5e9c74
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
 	partition dim_Date = calculated
 		mode: import
 		source = ```
