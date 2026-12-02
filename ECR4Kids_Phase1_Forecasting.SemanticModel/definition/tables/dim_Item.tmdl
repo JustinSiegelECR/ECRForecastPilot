@@ -118,7 +118,7 @@ table dim_Item
 				    #"Cleaned Text3" = Table.TransformColumns(#"Trimmed Text3",{{"SalesFamily", Text.Clean, type text}}),
 				    #"Uppercased Text3" = Table.TransformColumns(#"Cleaned Text3",{{"SalesFamily", Text.Upper, type text}}),
 				    #"Added Custom" = Table.AddColumn(#"Uppercased Text3", "ItemDisplay", each [Item_No] & " | " & [Description]),
-				    #"Merged Queries" = Table.NestedJoin(#"Added Custom", {"Item_No", "SalesCode"}, dim_RetailPrice, {"ItemNumber", "SalesCode"}, "dim_RetailPrice", JoinKind.LeftOuter),
+				    #"Merged Queries" = Table.NestedJoin(#"Added Custom", {"Item_No", "SalesCode"}, prep_BC_RetailPrice, {"ItemNumber", "SalesCode"}, "dim_RetailPrice", JoinKind.LeftOuter),
 				    #"Expanded dim_RetailPrice" = Table.ExpandTableColumn(#"Merged Queries", "dim_RetailPrice", {"RetailPrice"}, {"RetailPrice"}),
 				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded dim_RetailPrice",{{"RetailPrice", type number}}),
 				    #"Added Custom1" = Table.AddColumn(#"Changed Type", "PriceLookupStatus", each if [SalesCode] = null or Text.Trim([SalesCode]) = "" then

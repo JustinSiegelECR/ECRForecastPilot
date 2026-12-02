@@ -87,18 +87,9 @@ table dim_RetailPrice
 		mode: import
 		source =
 				let
-				    Source = stg_BC_SalesPrices,
-				    #"Removed Other Columns" = Table.SelectColumns(Source,{"itemNumber", "salesCode", "currencyCode", "startingDate", "endingDate", "unitOfMeasureCode", "unitPrice"}),
-				    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"unitPrice", "RetailPrice"}}),
-				    #"Renamed Columns1" = Table.RenameColumns(#"Renamed Columns",{{"itemNumber", "ItemNumber"}}),
-				    #"Renamed Columns2" = Table.RenameColumns(#"Renamed Columns1",{{"salesCode", "SalesCode"}}),
-				    #"Added Custom" = Table.AddColumn(#"Renamed Columns2", "ItemSalesCodeKey", each [ItemNumber] & "|" & [SalesCode]),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"ItemSalesCodeKey", type text}}),
-				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([SalesCode] = "B05" or [SalesCode] = "B10" or [SalesCode] = "B15" or [SalesCode] = "B20" or [SalesCode] = "B25" or [SalesCode] = "B30" or [SalesCode] = "BE" or [SalesCode] = "M10" or [SalesCode] = "M15" or [SalesCode] = "M20" or [SalesCode] = "M25" or [SalesCode] = "M30" or [SalesCode] = "M5" or [SalesCode] = "MP")),
-				    #"Reordered Columns" = Table.ReorderColumns(#"Filtered Rows",{"ItemNumber", "SalesCode", "ItemSalesCodeKey", "RetailPrice", "currencyCode", "startingDate", "endingDate", "unitOfMeasureCode"}),
-				    #"Renamed Columns3" = Table.RenameColumns(#"Reordered Columns",{{"startingDate", "StartingDate"}, {"currencyCode", "CurrencyCode"}, {"unitOfMeasureCode", "UnitOfMeasureCode"}})
+				    Source = prep_BC_RetailPrice
 				in
-				    #"Renamed Columns3"
+				    Source
 
 	annotation PBI_NavigationStepName = Navigation
 
