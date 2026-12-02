@@ -101,8 +101,36 @@ table fact_BC_DomesticInventoryWeekly
 				            )
 				        )
 				    ),
+				    EligibleItems = Table.Buffer(
+				        Table.Distinct(
+				            Table.RenameColumns(
+				                Table.SelectColumns(
+				                    Table.SelectRows(
+				                        dim_Item,
+				                        each [Status] = "ACTIVE"
+				                            and [Replenishment_System] = "PURCHASE"
+				                    ),
+				                    {"Item_No"}
+				                ),
+				                {{"Item_No", "ItemNo"}}
+				            )
+				        )
+				    ),
+				    BufferedEligibleRelevantItems = Table.Buffer(
+				        Table.SelectColumns(
+				            Table.NestedJoin(
+				                BufferedRelevantItems,
+				                {"ItemNo"},
+				                EligibleItems,
+				                {"ItemNo"},
+				                "EligibleItem",
+				                JoinKind.Inner
+				            ),
+				            {"ItemNo"}
+				        )
+				    ),
 				    WithCurrentAnchor = Table.NestedJoin(
-				        BufferedRelevantItems,
+				        BufferedEligibleRelevantItems,
 				        {"ItemNo"},
 				        BufferedCurrentAnchor,
 				        {"ItemNo"},
