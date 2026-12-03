@@ -920,6 +920,246 @@ table _Measures
 		formatString: 0
 		lineageTag: 9b5d3f8a-2e7c-4f1d-6a4b-8c3e7d2f5a85
 
+
+	/// Returns the latest available domestic weekly inventory at item grain.
+	measure 'Current Domestic Inventory' =
+			SUMX(
+			    VALUES(dim_Item[Item_No]),
+			    VAR CurrentItem = dim_Item[Item_No]
+			    VAR LatestWeek =
+			        CALCULATE(
+			            MAX(fact_BC_DomesticInventoryWeekly[WeekEndingDate]),
+			            REMOVEFILTERS(dim_Date),
+			            REMOVEFILTERS(fact_BC_DomesticInventoryWeekly[WeekEndingDate]),
+			            fact_BC_DomesticInventoryWeekly[ItemNo] = CurrentItem
+			        )
+			    RETURN
+			        CALCULATE(
+			            SUM(fact_BC_DomesticInventoryWeekly[DomesticInventory]),
+			            REMOVEFILTERS(dim_Date),
+			            REMOVEFILTERS(fact_BC_DomesticInventoryWeekly[WeekEndingDate]),
+			            fact_BC_DomesticInventoryWeekly[ItemNo] = CurrentItem,
+			            fact_BC_DomesticInventoryWeekly[WeekEndingDate] = LatestWeek
+			        )
+			)
+		formatString: 0
+		lineageTag: a1b2c3d4-e5f6-4789-a012-b345c678d901
+
+	/// Returns 1 for domestic inventory at or below zero, 0 for positive inventory, and blank when no weekly record applies.
+	measure 'Is Out of Stock' =
+			VAR CurrentInventory = [Current Domestic Inventory]
+			RETURN
+			IF(
+			    ISBLANK(CurrentInventory),
+			    BLANK(),
+			    IF(CurrentInventory <= 0, 1, 0)
+			)
+		formatString: 0
+		lineageTag: b2c3d4e5-f6a7-4890-b123-c456d789e012
+
+	/// Returns demand from exactly the trailing three completed calendar months.
+	measure 'Trailing 3 Completed Month Units' =
+			VAR EndMonth =
+			    DATE(
+			        YEAR([Last Complete Month]),
+			        MONTH([Last Complete Month]),
+			        1
+			    )
+			VAR StartMonth = EDATE(EndMonth, -2)
+			RETURN
+			CALCULATE(
+			    [Actual Units],
+			    REMOVEFILTERS(dim_Date),
+			    DATESBETWEEN(
+			        dim_Date[Date],
+			        StartMonth,
+			        EOMONTH(EndMonth, 0)
+			    )
+			)
+		formatString: 0
+		lineageTag: c3d4e5f6-a7b8-4901-c234-d567e890f123
+
+	measure 'Average Monthly Demand' = DIVIDE([Trailing 3 Completed Month Units], 3)
+		formatString: 0.0
+		lineageTag: d4e5f6a7-b8c9-4012-d345-e678f901a234
+
+	measure 'Average Weekly Demand' = DIVIDE([Average Monthly Demand], 4.345)
+		formatString: 0.0
+		lineageTag: e5f6a7b8-c9d0-4123-e456-f789012ab345
+
+	measure 'Weeks of Supply' =
+			VAR CurrentInventory = [Current Domestic Inventory]
+			VAR WeeklyDemand = [Average Weekly Demand]
+			RETURN
+			IF(
+			    ISBLANK(CurrentInventory) || ISBLANK(WeeklyDemand) || WeeklyDemand <= 0,
+			    BLANK(),
+			    IF(
+			        CurrentInventory <= 0,
+			        0,
+			        DIVIDE(CurrentInventory, WeeklyDemand)
+			    )
+			)
+		formatString: 0.0
+		lineageTag: f6a7b8c9-d0e1-4234-f567-89012ab345c6
+
+	/// Counts available weekly rows after the most recent positive inventory week.
+	measure 'Consecutive OOS Weeks' =
+			VAR CurrentItemCount = COUNTROWS(VALUES(dim_Item[Item_No]))
+			VAR CurrentInventory = [Current Domestic Inventory]
+			VAR CurrentItem = SELECTEDVALUE(dim_Item[Item_No])
+			VAR History =
+			    SELECTCOLUMNS(
+			        FILTER(
+			            ALL(fact_BC_DomesticInventoryWeekly),
+			            fact_BC_DomesticInventoryWeekly[ItemNo] = CurrentItem
+			        ),
+			        "@Week", fact_BC_DomesticInventoryWeekly[WeekEndingDate],
+			        "@Inventory", fact_BC_DomesticInventoryWeekly[DomesticInventory]
+			    )
+			VAR LastPositiveWeek =
+			    MAXX(
+			        FILTER(History, [@Inventory] > 0),
+			        [@Week]
+			    )
+			RETURN
+			IF(
+			    CurrentItemCount <> 1 || ISBLANK(CurrentInventory),
+			    BLANK(),
+			    IF(
+			        CurrentInventory > 0,
+			        0,
+			        IF(
+			            ISBLANK(LastPositiveWeek),
+			            COUNTROWS(History),
+			            COUNTROWS(
+			                FILTER(
+			                    History,
+			                    [@Week] > LastPositiveWeek
+			                )
+			            )
+			        )
+			    )
+			)
+		formatString: 0
+		lineageTag: a7b8c9d0-e1f2-4345-6789-012ab345cdef
+
+	measure 'OOS Since' =
+			VAR CurrentItemCount = COUNTROWS(VALUES(dim_Item[Item_No]))
+			VAR CurrentInventory = [Current Domestic Inventory]
+			VAR CurrentItem = SELECTEDVALUE(dim_Item[Item_No])
+			VAR History =
+			    SELECTCOLUMNS(
+			        FILTER(
+			            ALL(fact_BC_DomesticInventoryWeekly),
+			            fact_BC_DomesticInventoryWeekly[ItemNo] = CurrentItem
+			        ),
+			        "@Week", fact_BC_DomesticInventoryWeekly[WeekEndingDate],
+			        "@Inventory", fact_BC_DomesticInventoryWeekly[DomesticInventory]
+			    )
+			VAR LastPositiveWeek =
+			    MAXX(
+			        FILTER(History, [@Inventory] > 0),
+			        [@Week]
+			    )
+			RETURN
+			IF(
+			    CurrentItemCount <> 1 || ISBLANK(CurrentInventory) || CurrentInventory > 0,
+			    BLANK(),
+			    IF(
+			        ISBLANK(LastPositiveWeek),
+			        MINX(History, [@Week]),
+			        MINX(
+			            FILTER(
+			                History,
+			                [@Week] > LastPositiveWeek
+			            ),
+			            [@Week]
+			        )
+			    )
+			)
+		formatString: General Date
+		lineageTag: b8c9d0e1-f2a3-4456-7890-12ab345cdef0
+
+	measure 'Weeks Since Last Positive Inventory' =
+			VAR CurrentItemCount = COUNTROWS(VALUES(dim_Item[Item_No]))
+			VAR CurrentInventory = [Current Domestic Inventory]
+			VAR CurrentItem = SELECTEDVALUE(dim_Item[Item_No])
+			VAR History =
+			    SELECTCOLUMNS(
+			        FILTER(
+			            ALL(fact_BC_DomesticInventoryWeekly),
+			            fact_BC_DomesticInventoryWeekly[ItemNo] = CurrentItem
+			        ),
+			        "@Week", fact_BC_DomesticInventoryWeekly[WeekEndingDate],
+			        "@Inventory", fact_BC_DomesticInventoryWeekly[DomesticInventory]
+			    )
+			VAR LastPositiveWeek =
+			    MAXX(
+			        FILTER(History, [@Inventory] > 0),
+			        [@Week]
+			    )
+			RETURN
+			IF(
+			    CurrentItemCount <> 1 || ISBLANK(CurrentInventory),
+			    BLANK(),
+			    IF(
+			        CurrentInventory > 0,
+			        0,
+			        IF(
+			            ISBLANK(LastPositiveWeek),
+			            COUNTROWS(History),
+			            COUNTROWS(
+			                FILTER(
+			                    History,
+			                    [@Week] > LastPositiveWeek
+			                )
+			            )
+			        )
+			    )
+			)
+		formatString: 0
+		lineageTag: c9d0e1f2-a3b4-4567-8901-2ab345cdef01
+
+	measure 'OOS History Lower Bound' =
+			VAR CurrentItemCount = COUNTROWS(VALUES(dim_Item[Item_No]))
+			VAR CurrentInventory = [Current Domestic Inventory]
+			VAR CurrentItem = SELECTEDVALUE(dim_Item[Item_No])
+			VAR HasPositiveHistory =
+			    COUNTROWS(
+			        FILTER(
+			            ALL(fact_BC_DomesticInventoryWeekly),
+			            fact_BC_DomesticInventoryWeekly[ItemNo] = CurrentItem
+			                && fact_BC_DomesticInventoryWeekly[DomesticInventory] > 0
+			        )
+			    ) > 0
+			RETURN
+			IF(
+			    CurrentItemCount <> 1
+			        || ISBLANK(CurrentInventory)
+			        || CurrentInventory > 0,
+			    0,
+			IF(NOT HasPositiveHistory, 1, 0)
+			)
+		formatString: 0
+		lineageTag: d0e1f2a3-b4c5-4678-9012-ab345cdef012
+
+	measure 'Inventory Risk Status' =
+			VAR CurrentInventory = [Current Domestic Inventory]
+			VAR WeeklyDemand = [Average Weekly Demand]
+			VAR SupplyWeeks = [Weeks of Supply]
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(CurrentInventory), BLANK(),
+			    CurrentInventory <= 0, "Out of Stock",
+			    ISBLANK(WeeklyDemand) || WeeklyDemand <= 0, "No Recent Demand",
+			    SupplyWeeks <= 2, "Critical",
+			    SupplyWeeks <= 4, "Low",
+			    "Healthy"
+			)
+		formatString: General
+		lineageTag: e1f2a3b4-c5d6-4789-0123-4b5c6d7e8f90
 	column 'Placeholder '
 		dataType: int64
 		isHidden
