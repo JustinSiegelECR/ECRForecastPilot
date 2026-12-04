@@ -1160,6 +1160,106 @@ table _Measures
 			)
 		formatString: General
 		lineageTag: e1f2a3b4-c5d6-4789-0123-4b5c6d7e8f90
+	measure 'Weekly Snapshot Inventory' =
+			VAR SnapshotWeek =
+			    SELECTEDVALUE(fact_BC_DomesticInventoryWeekly[WeekEndingDate])
+			RETURN
+			IF(
+			    ISBLANK(SnapshotWeek),
+			    BLANK(),
+			    CALCULATE(
+			        SUM(fact_BC_DomesticInventoryWeekly[DomesticInventory]),
+			        REMOVEFILTERS(dim_Date),
+			        REMOVEFILTERS(fact_BC_DomesticInventoryWeekly[WeekEndingDate]),
+			        fact_BC_DomesticInventoryWeekly[WeekEndingDate] = SnapshotWeek
+			    )
+			)
+		formatString: 0
+		lineageTag: f2a3b4c5-d6e7-4890-1234-5c6d7e8f9012
+
+	measure 'Historical Trailing 3 Completed Month Units' =
+			VAR SnapshotWeek =
+			    SELECTEDVALUE(fact_BC_DomesticInventoryWeekly[WeekEndingDate])
+			VAR EndMonth = EOMONTH(SnapshotWeek, -1)
+			VAR StartMonth =
+			    DATE(
+			        YEAR(EDATE(EndMonth, -2)),
+			        MONTH(EDATE(EndMonth, -2)),
+			        1
+			    )
+			RETURN
+			IF(
+			    ISBLANK(SnapshotWeek),
+			    BLANK(),
+			    CALCULATE(
+			        [Actual Units],
+			        REMOVEFILTERS(dim_Date),
+			        DATESBETWEEN(
+			            dim_Date[Date],
+			            StartMonth,
+			            EOMONTH(EndMonth, 0)
+			        )
+			    )
+			)
+		formatString: 0
+		lineageTag: a3b4c5d6-e7f8-4901-2345-6d7e8f9012a3
+
+	measure 'Historical Average Weekly Demand' =
+			DIVIDE(
+			    [Historical Trailing 3 Completed Month Units],
+			    3 * 4.345
+			)
+		formatString: 0.0
+		lineageTag: b4c5d6e7-f8a9-4012-3456-7e8f9012a3b4
+
+	measure 'Historical Weeks of Supply' =
+			VAR SnapshotInventory = [Weekly Snapshot Inventory]
+			VAR WeeklyDemand = [Historical Average Weekly Demand]
+			RETURN
+			IF(
+			    ISBLANK(SnapshotInventory)
+			        || ISBLANK(WeeklyDemand)
+			        || WeeklyDemand <= 0,
+			    BLANK(),
+			    IF(
+			        SnapshotInventory <= 0,
+			        0,
+			        DIVIDE(SnapshotInventory, WeeklyDemand)
+			    )
+			)
+		formatString: 0.0
+		lineageTag: c5d6e7f8-a9b0-4123-4567-8f9012a3b4c5
+
+	measure 'Historical Inventory Risk Status' =
+			VAR SnapshotInventory = [Weekly Snapshot Inventory]
+			VAR WeeklyDemand = [Historical Average Weekly Demand]
+			VAR SupplyWeeks = [Historical Weeks of Supply]
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(SnapshotInventory), BLANK(),
+			    SnapshotInventory <= 0, "Out of Stock",
+			    ISBLANK(WeeklyDemand) || WeeklyDemand <= 0, "No Recent Demand",
+			    SupplyWeeks <= 2, "Critical",
+			    SupplyWeeks <= 4, "Low",
+			    "Healthy"
+			)
+		formatString: General
+		lineageTag: d6e7f8a9-b0c1-4234-5678-9012a3b4c5d6
+
+	measure 'Historical Inventory Risk Color' =
+			SWITCH(
+			    [Historical Inventory Risk Status],
+			    "Out of Stock", "#FEE8E3",
+			    "Critical", "#EE907B",
+			    "Low", "#FCE4A6",
+			    "Healthy", "#B7CD96",
+			    "No Recent Demand", "#D9EEF4",
+			    BLANK()
+			)
+		formatString: General
+		lineageTag: e7f8a9b0-c1d2-4345-6789-012a3b4c5d6e
+
 	column 'Placeholder '
 		dataType: int64
 		isHidden

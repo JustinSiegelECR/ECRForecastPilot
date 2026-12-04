@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "4760bf3a4d8740b5712e",
+  "position": {
+    "x": 16,
+    "y": 766,
+    "z": 24001,
+    "height": 34,
+    "width": 616,
+    "tabOrder": 24001
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Inventory Risk Key: 🔴 Out of Stock | 🟠 Critical | 🟡 Low | 🟢 Healthy | 🔵 No Recent Demand",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

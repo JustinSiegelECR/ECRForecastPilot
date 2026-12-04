@@ -66,6 +66,79 @@
               },
               "queryRef": "_Measures.Actual Units",
               "nativeQueryRef": "Actual Units"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Current Domestic Inventory"
+                }
+              },
+              "queryRef": "_Measures.Current Domestic Inventory",
+              "nativeQueryRef": "Current Domestic Inventory",
+              "format": "0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Inventory Risk Status"
+                }
+              },
+              "queryRef": "_Measures.Inventory Risk Status",
+              "nativeQueryRef": "Inventory Risk Status"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Weeks of Supply"
+                }
+              },
+              "queryRef": "_Measures.Weeks of Supply",
+              "nativeQueryRef": "Weeks of Supply",
+              "format": "0.0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Consecutive OOS Weeks"
+                }
+              },
+              "queryRef": "_Measures.Consecutive OOS Weeks",
+              "nativeQueryRef": "Consecutive OOS Weeks",
+              "format": "0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "OOS Since"
+                }
+              },
+              "queryRef": "_Measures.OOS Since",
+              "nativeQueryRef": "OOS Since"
             }
           ]
         }

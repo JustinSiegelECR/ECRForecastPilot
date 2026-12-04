@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
-  "name": "51637485960718293041",
+  "name": "0f16324f000000000009",
   "position": {
     "x": 16,
-    "y": 16,
-    "z": 20000,
-    "height": 44,
+    "y": 1454,
+    "z": 18000,
+    "height": 28,
     "width": 1248,
-    "tabOrder": 0
+    "tabOrder": 18000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Inventory Review",
+                    "value": "Current Inventory by Location",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "20pt",
+                      "fontSize": "14pt",
                       "fontWeight": "bold",
                       "color": "#0465A0"
                     }
@@ -36,19 +36,6 @@
       ]
     },
     "visualContainerObjects": {
-      "title": [
-        {
-          "properties": {
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'txt_InventoryReviewTitle'"
-                }
-              }
-            }
-          }
-        }
-      ],
       "background": [
         {
           "properties": {
